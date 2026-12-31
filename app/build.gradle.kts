@@ -26,7 +26,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // x86_64 is for emulators.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
         release {
+            ndk { abiFilters += "arm64-v8a" }
             optimization {
                 enable = true
             }
