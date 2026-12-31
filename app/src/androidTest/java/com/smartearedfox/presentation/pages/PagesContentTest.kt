@@ -12,15 +12,23 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -33,6 +41,7 @@ import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.presentation.theme.FoxTheme
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -44,13 +53,14 @@ class PagesContentTest {
     val composeRule = createComposeRule()
 
     private val pages = List(10) { samplePage("p$it", "Page $it", isPinned = it == 0) }
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val clicks = mutableListOf<String>()
     private var state by mutableStateOf(PagesState(pages, pages[0], emptyList()))
 
     @Test
     fun emptyPageSaysSo() {
         show()
-        val text = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.page_empty)
-        composeRule.onNodeWithText(text).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.page_empty)).assertIsDisplayed()
     }
 
     @Test
@@ -73,6 +83,57 @@ class PagesContentTest {
     }
 
     @Test
+    fun menuOffersOnlyPossibleMoves() {
+        state = state.copy(selected = pages[1])
+        show(fontScale = 2f)
+        openMenu()
+        // The page before it is pinned.
+        composeRule.onNodeWithText(context.getString(R.string.page_move_back)).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.page_move_forward)).performClick()
+        openMenu()
+        composeRule.onNodeWithText(context.getString(R.string.page_delete)).performScrollTo().performClick()
+        assertEquals(listOf("p1 FORWARD", "delete p1"), clicks)
+    }
+
+    @Test
+    fun pageIsAddedFromTheEndOfTheRow() {
+        show()
+        val add = hasContentDescription(context.getString(R.string.page_add))
+        composeRule.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(add)
+        composeRule.onNode(add).performClick()
+        assertEquals(listOf("add"), clicks)
+    }
+
+    @Test
+    fun dialogSavesTheTitleAndColor() {
+        val restoration = StateRestorationTester(composeRule)
+        val saved = mutableListOf<Pair<String, PageColor>>()
+        restoration.setContent {
+            FoxTheme { PageDialog("New", "", PageColor.AMBER, { title, color -> saved += title to color }, {}) }
+        }
+        val save = composeRule.onNodeWithText(context.getString(R.string.save))
+        save.assertIsNotEnabled()
+        composeRule.onNode(hasSetTextAction()).performTextInput("  Books ")
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.color_lilac),
+        ).performScrollTo().performClick()
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.onNodeWithText(context.getString(R.string.save)).performClick()
+        assertEquals(listOf("Books" to PageColor.LILAC), saved)
+    }
+
+    @Test
+    fun lowWindowKeepsTheHeadingOnTheField() {
+        composeRule.setContent {
+            FoxTheme { PageDialog("New", "Books", PageColor.AMBER, { _, _ -> }, {}, isLow = true) }
+        }
+        composeRule.onNode(hasSetTextAction() and hasText("New")).assertIsDisplayed()
+    }
+
+    private fun openMenu() =
+        composeRule.onNodeWithContentDescription(context.getString(R.string.page_actions)).performClick()
+
+    @Test
     fun lastNoteIsClearOfTheBar() {
         state = state.copy(notes = List(30) { sampleNote("n$it", "Note $it", "text") })
         show()
@@ -92,7 +153,13 @@ class PagesContentTest {
     private fun Content() = FoxTheme {
         PagesContent(
             state = state,
-            onPageSelect = { id -> state = state.copy(selected = pages.first { it.id == id }) },
+            notebookTitle = "Notebook",
+            actions = PagesActions(
+                onSelect = { id -> state = state.copy(selected = pages.first { it.id == id }) },
+                onAdd = { clicks += "add" },
+                onMove = { page, move -> clicks += "${page.id} $move" },
+                onDelete = { page -> clicks += "delete ${page.id}" },
+            ),
             contentPadding = PaddingValues(bottom = BAR),
             isLow = false,
         )

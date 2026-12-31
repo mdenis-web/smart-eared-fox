@@ -16,6 +16,8 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.presentation.main.MainLayout
 import com.smartearedfox.presentation.main.Tab
+import com.smartearedfox.presentation.pages.PageDialog
+import com.smartearedfox.presentation.pages.PagesActions
 import com.smartearedfox.presentation.pages.PagesContent
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.sampleNote
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.samplePage
@@ -62,10 +64,19 @@ class AccessibilityTest {
     @Test
     fun emptyPageDark() = check(isDark = true) { Pages(isLow = false, notes = emptyList()) }
 
+    @Test
+    fun newPageLight() = check(isDark = false) { NewPage() }
+
+    @Test
+    fun newPageDarkWithLargeText() = check(isDark = true, fontScale = 2f) { NewPage() }
+
+    @Composable
+    private fun NewPage() = PageDialog("New page", "Books", PageColor.LILAC, { _, _ -> }, {})
+
     @Composable
     private fun Pages(isLow: Boolean, notes: List<Note> = NOTES) =
         MainLayout(Tab.PAGES, {}, {}, isLow = isLow) { padding ->
-            PagesContent(PagesState(PAGES, PAGES[1], notes), {}, padding, isLow = isLow)
+            PagesContent(PagesState(PAGES, PAGES[1], notes), "Notebook", PagesActions(), padding, isLow = isLow)
         }
 
     @Composable

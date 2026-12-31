@@ -3,49 +3,129 @@ package com.smartearedfox.presentation.pages
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
+import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.theme.tabColor
+
+private enum class PagesDialog { ADD, EDIT, RENAME_NOTEBOOK }
 
 @Composable
 fun PagesScreen(
     contentPadding: PaddingValues,
+    messages: Messages,
     modifier: Modifier = Modifier,
     viewModel: PagesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val defaultTitle = stringResource(R.string.notebook_title)
+    val notebookTitle = viewModel.notebookTitle.collectAsStateWithLifecycle().value ?: defaultTitle
     val firstPageTitle = stringResource(R.string.first_page)
+    val deleted = stringResource(R.string.page_deleted)
+    val undo = stringResource(R.string.undo)
+    var dialog by rememberSaveable { mutableStateOf<PagesDialog?>(null) }
     LaunchedEffect(Unit) { viewModel.onOpen(firstPageTitle) }
+    val actions = PagesActions(
+        onSelect = viewModel::onPageSelect,
+        onAdd = { dialog = PagesDialog.ADD },
+        onEdit = { dialog = PagesDialog.EDIT },
+        onPin = viewModel::onPagePin,
+        onMove = viewModel::onPageMove,
+        onDelete = { page ->
+            viewModel.onPageDelete(page.id)
+            messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
+        },
+        onRenameNotebook = { dialog = PagesDialog.RENAME_NOTEBOOK },
+    )
     // Nothing is shown while the pages are read: a short "no notes" would frighten.
-    state?.let { PagesContent(it, viewModel::onPageSelect, contentPadding, modifier) }
+    val shown = state ?: return
+    PagesContent(shown, notebookTitle, actions, contentPadding, modifier)
+    dialog?.let { open ->
+        OpenedDialog(open, shown, notebookTitle, viewModel, defaultTitle, onClose = { dialog = null })
+    }
+}
+
+@Composable
+private fun OpenedDialog(
+    dialog: PagesDialog,
+    state: PagesState,
+    notebookTitle: String,
+    viewModel: PagesViewModel,
+    defaultTitle: String,
+    onClose: () -> Unit,
+) = when (dialog) {
+    PagesDialog.ADD -> PageDialog(
+        heading = stringResource(R.string.page_add),
+        title = "",
+        color = PageColor.entries[state.pages.size % PageColor.entries.size],
+        onSave = { title, color ->
+            viewModel.onPageAdd(title, color)
+            onClose()
+        },
+        onDismiss = onClose,
+    )
+
+    PagesDialog.EDIT -> state.selected?.let { page ->
+        PageDialog(
+            heading = stringResource(R.string.page_edit),
+            title = page.title,
+            color = page.color,
+            onSave = { title, color ->
+                viewModel.onPageEdit(page.id, title, color)
+                onClose()
+            },
+            onDismiss = onClose,
+        )
+    }
+
+    PagesDialog.RENAME_NOTEBOOK -> TitleDialog(
+        heading = stringResource(R.string.notebook_rename),
+        title = notebookTitle,
+        onSave = {
+            viewModel.onNotebookRename(it, defaultTitle)
+            onClose()
+        },
+        onDismiss = onClose,
+    )
 }
 
 @Composable
 internal fun PagesContent(
     state: PagesState,
-    onPageSelect: (String) -> Unit,
+    notebookTitle: String,
+    actions: PagesActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     isLow: Boolean = isLowScreen(),
@@ -58,14 +138,9 @@ internal fun PagesContent(
     val feeds = rememberSaveableStateHolder()
     Column(modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         if (!isLow) {
-            Text(
-                text = stringResource(R.string.notebook_title),
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(sides).padding(20.dp, 12.dp).semantics { heading() },
-            )
+            NotebookTitle(notebookTitle, actions.onRenameNotebook, Modifier.padding(sides))
         }
-        PageTabs(state.pages, state.selected, onPageSelect, sides)
+        PageTabs(state.pages, state.selected, actions.onSelect, actions.onAdd, sides)
         state.selected?.let { page ->
             HorizontalDivider(thickness = 3.dp, color = tabColor(page.color))
             // Every page keeps its place in the list.
@@ -79,8 +154,31 @@ internal fun PagesContent(
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.surface)
                         .padding(sides),
+                    menu = { PageMenu(state, page, actions, isLow) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun NotebookTitle(title: String, onRename: () -> Unit, modifier: Modifier = Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(start = 20.dp, end = 4.dp)) {
+        Text(
+            text = title,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+        )
+        IconButton(onRename) {
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = stringResource(R.string.notebook_rename),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -29,35 +28,29 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.isLowScreen
+import com.smartearedfox.presentation.components.rememberMessages
 import com.smartearedfox.presentation.components.screenEdges
 import com.smartearedfox.presentation.pages.PagesScreen
 import com.smartearedfox.presentation.settings.SettingsScreen
-import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
     var tab by rememberSaveable { mutableStateOf(Tab.PAGES) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val messages = rememberMessages()
     val notReady = stringResource(R.string.record_not_ready)
     val screens = rememberSaveableStateHolder()
     BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
     MainLayout(
         selected = tab,
         onSelect = { tab = it },
-        onMicClick = {
-            scope.launch {
-                snackbar.currentSnackbarData?.dismiss()
-                snackbar.showSnackbar(notReady)
-            }
-        },
+        onMicClick = { messages.show(notReady) },
         modifier = modifier,
-        snackbar = snackbar,
+        snackbar = messages.host,
     ) { padding ->
         // Every tab keeps its place in the list.
         screens.SaveableStateProvider(tab.name) {
             when (tab) {
-                Tab.PAGES -> PagesScreen(padding)
+                Tab.PAGES -> PagesScreen(padding, messages)
                 Tab.SETTINGS -> SettingsScreen(padding)
             }
         }
