@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.smartearedfox.domain.model.PageColor
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,11 +24,23 @@ class ContrastTest {
         PageColor.entries.forEach { assertContrast("text on $it", colors.text, colors[it], TEXT) }
     }
 
+    /** Material fills a color that is not set with its own lilac one. */
+    @Test
+    fun `menus and dialogs have the colors of the app`() = listOf(LightFoxScheme, DarkFoxScheme).forEach {
+        assertEquals(it.surface, it.surfaceContainerLowest)
+        assertEquals(it.surface, it.surfaceContainerLow)
+        assertEquals(it.surface, it.surfaceContainer)
+        assertEquals(it.surface, it.surfaceContainerHigh)
+        assertEquals(it.surfaceVariant, it.surfaceContainerHighest)
+    }
+
     private fun check(scheme: ColorScheme) {
         val backgrounds = mapOf(
             "background" to scheme.background,
             "surface" to scheme.surface,
             "surfaceVariant" to scheme.surfaceVariant,
+            "menu" to scheme.surfaceContainer,
+            "dialog" to scheme.surfaceContainerHigh,
         )
         backgrounds.forEach { (name, background) ->
             assertContrast("text on $name", scheme.onSurface, background, TEXT)

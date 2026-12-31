@@ -1,6 +1,7 @@
 package com.smartearedfox.presentation.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +49,7 @@ internal fun PageTabs(
     pages: List<Page>,
     selected: Page?,
     onSelect: (String) -> Unit,
+    onAdd: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -68,6 +72,33 @@ internal fun PageTabs(
     ) {
         items(pages, key = Page::id) { page ->
             PageTab(page, isSelected = page.id == selected?.id, onClick = { onSelect(page.id) })
+        }
+        item(key = "add") { AddTab(onAdd) }
+    }
+}
+
+@Composable
+private fun AddTab(onClick: () -> Unit) {
+    val description = stringResource(R.string.page_add)
+    Box(
+        contentAlignment = Alignment.BottomCenter,
+        modifier = Modifier
+            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .heightIn(min = SELECTED_TAB_HEIGHT),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .heightIn(min = TAB_HEIGHT)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(stringResource(R.string.page), maxLines = 1, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

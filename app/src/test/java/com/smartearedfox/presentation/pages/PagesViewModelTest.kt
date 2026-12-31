@@ -4,14 +4,18 @@ import androidx.lifecycle.SavedStateHandle
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.domain.model.Trash
 import com.smartearedfox.domain.repository.NoteRepository
+import com.smartearedfox.domain.repository.NotebookTitleRepository
 import com.smartearedfox.domain.repository.PageRepository
+import com.smartearedfox.domain.repository.TrashRepository
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -30,6 +34,7 @@ import org.junit.Test
 class PagesViewModelTest {
     private val pages = FakePages()
     private val saved = SavedStateHandle()
+    private val title = FakeTitle()
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -76,6 +81,57 @@ class PagesViewModelTest {
     }
 
     @Test
+    fun `new page opens at once`() = runTest {
+        pages.pages.value = listOf(page("a"))
+        val viewModel = open()
+        viewModel.onPageAdd("b", PageColor.LILAC)
+        assertEquals("b", viewModel.state.value?.selected?.id)
+    }
+
+    @Test
+    fun `restored page opens again`() = runTest {
+        pages.pages.value = listOf(page("a"), page("b"))
+        val viewModel = open()
+        viewModel.onPageSelect("b")
+        viewModel.onPageDelete("b")
+        assertEquals("a", viewModel.state.value?.selected?.id)
+        viewModel.onPageRestore("b")
+        assertEquals("b", viewModel.state.value?.selected?.id)
+    }
+
+    @Test
+    fun `open page stays open when it moves in the row`() = runTest {
+        pages.pages.value = listOf(page("a"), page("b"), page("c"))
+        val viewModel = open()
+        viewModel.onPageMove(page("a"), Move.FORWARD)
+        assertEquals(listOf("b", "a", "c"), viewModel.state.value?.pages?.map(Page::id))
+        assertEquals("a", viewModel.state.value?.selected?.id)
+        viewModel.onPagePin(page("a"))
+        assertEquals(listOf("a", "b", "c"), viewModel.state.value?.pages?.map(Page::id))
+        assertEquals("a", viewModel.state.value?.selected?.id)
+    }
+
+    @Test
+    fun `pages move only among pinned or among the others`() {
+        val row = listOf(page("a").copy(isPinned = true), page("b"), page("c"))
+        assertNull(row.moved("a", Move.BACK))
+        assertNull(row.moved("a", Move.FORWARD))
+        assertNull(row.moved("b", Move.BACK))
+        assertEquals(listOf("a", "c", "b"), row.moved("b", Move.FORWARD))
+        assertNull(row.moved("c", Move.FORWARD))
+        assertNull(row.moved("gone", Move.FORWARD))
+    }
+
+    @Test
+    fun `default title of the notebook follows the language`() = runTest {
+        val viewModel = open()
+        viewModel.onNotebookRename("My notes", "Fox's Notebook")
+        assertEquals("My notes", viewModel.notebookTitle.value)
+        viewModel.onNotebookRename("Fox's Notebook", "Fox's Notebook")
+        assertNull(viewModel.notebookTitle.value)
+    }
+
+    @Test
     fun `day of a note`() {
         val today = LocalDate.of(2027, 1, 1)
         assertEquals(NoteDay.TODAY, noteDay(today, today))
@@ -85,12 +141,40 @@ class PagesViewModelTest {
     }
 
     private fun TestScope.open(): PagesViewModel {
-        val viewModel = PagesViewModel(saved, pages, FakeNotes)
+        val viewModel = PagesViewModel(saved, pages, FakeNotes, pages, title)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
         return viewModel
     }
 
-    private class FakePages : PageRepository {
+    private class FakeTitle : NotebookTitleRepository {
+        override val title = MutableStateFlow<String?>(null)
+
+        override fun setTitle(title: String?) {
+            this.title.value = title
+        }
+    }
+
+    private class FakePages :
+        PageRepository,
+        TrashRepository {
+        private var deleted = emptyList<Page>()
+        override val trash = emptyFlow<Trash>()
+
+        override suspend fun deletePage(id: String) {
+            deleted = deleted + pages.value.filter { it.id == id }
+            pages.value = pages.value.filter { it.id != id }
+        }
+
+        override suspend fun restorePage(id: String) {
+            pages.value = pages.value + deleted.filter { it.id == id }
+        }
+
+        override suspend fun deleteNote(id: String) = Unit
+
+        override suspend fun restoreNote(id: String, toPageId: String) = Unit
+
+        override suspend fun erase(before: Instant) = Unit
+
         override val pages = MutableStateFlow(emptyList<Page>())
 
         override suspend fun add(title: String, color: PageColor): Page =
@@ -102,9 +186,14 @@ class PagesViewModelTest {
 
         override suspend fun edit(id: String, title: String, color: PageColor) = Unit
 
-        override suspend fun setPinned(id: String, isPinned: Boolean) = Unit
+        override suspend fun setPinned(id: String, isPinned: Boolean) {
+            val changed = pages.value.map { if (it.id == id) it.copy(isPinned = isPinned) else it }
+            pages.value = changed.sortedByDescending(Page::isPinned)
+        }
 
-        override suspend fun reorder(ids: List<String>) = Unit
+        override suspend fun reorder(ids: List<String>) {
+            pages.value = pages.value.sortedBy { ids.indexOf(it.id) }
+        }
     }
 
     private object FakeNotes : NoteRepository {

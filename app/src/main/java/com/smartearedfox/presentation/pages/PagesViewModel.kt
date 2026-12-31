@@ -7,7 +7,9 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.repository.NoteRepository
+import com.smartearedfox.domain.repository.NotebookTitleRepository
 import com.smartearedfox.domain.repository.PageRepository
+import com.smartearedfox.domain.repository.TrashRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,12 +28,26 @@ private const val STOP_DELAY_MS = 5_000L
 /** @property selected null only when there are no pages. */
 data class PagesState(val pages: List<Page>, val selected: Page?, val notes: List<Note>)
 
+enum class Move(val step: Int) { BACK(-1), FORWARD(1) }
+
+/** The new order of pages, or null at the end of the row. Pinned pages stay before the others. */
+internal fun List<Page>.moved(id: String, move: Move): List<String>? {
+    val from = indexOfFirst { it.id == id }
+    val neighbor = getOrNull(from + move.step)
+    if (from < 0 || neighbor == null || neighbor.isPinned != this[from].isPinned) return null
+    return map(Page::id).toMutableList().apply { add(from + move.step, removeAt(from)) }
+}
+
 @HiltViewModel
 class PagesViewModel @Inject constructor(
     private val saved: SavedStateHandle,
     private val pageRepository: PageRepository,
-    noteRepository: NoteRepository,
+    private val noteRepository: NoteRepository,
+    private val trashRepository: TrashRepository,
+    private val titleRepository: NotebookTitleRepository,
 ) : ViewModel() {
+    val notebookTitle: StateFlow<String?> = titleRepository.title
+
     /** Null until the pages are read. The first page is open if the selected one is gone. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<PagesState?> =
@@ -50,4 +66,39 @@ class PagesViewModel @Inject constructor(
     fun onPageSelect(id: String) {
         saved[KEY_SELECTED] = id
     }
+
+    fun onPageAdd(title: String, color: PageColor) {
+        viewModelScope.launch { onPageSelect(pageRepository.add(title, color).id) }
+    }
+
+    fun onPageEdit(id: String, title: String, color: PageColor) {
+        viewModelScope.launch { pageRepository.edit(id, title, color) }
+    }
+
+    fun onPagePin(page: Page) {
+        // The page moves in the row, but it must stay open.
+        onPageSelect(page.id)
+        viewModelScope.launch { pageRepository.setPinned(page.id, !page.isPinned) }
+    }
+
+    fun onPageMove(page: Page, move: Move) {
+        val order = state.value?.pages?.moved(page.id, move) ?: return
+        onPageSelect(page.id)
+        viewModelScope.launch { pageRepository.reorder(order) }
+    }
+
+    fun onPageDelete(id: String) {
+        viewModelScope.launch { trashRepository.deletePage(id) }
+    }
+
+    fun onPageRestore(id: String) {
+        viewModelScope.launch {
+            trashRepository.restorePage(id)
+            onPageSelect(id)
+        }
+    }
+
+    /** A title equal to the default one is not saved, so it keeps following the language. */
+    fun onNotebookRename(title: String, defaultTitle: String) =
+        titleRepository.setTitle(title.takeIf { it != defaultTitle })
 }

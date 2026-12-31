@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,7 +44,13 @@ private val MAX_WIDTH = 720.dp
 private val LINE = 3.dp
 
 @Composable
-internal fun NoteFeed(page: Page, notes: List<Note>, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+internal fun NoteFeed(
+    page: Page,
+    notes: List<Note>,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    menu: @Composable () -> Unit = {},
+) {
     // The app may stay in memory for days, and "today" must not become a lie.
     var today by remember { mutableStateOf(LocalDate.now()) }
     LifecycleResumeEffect(Unit) {
@@ -54,7 +61,7 @@ internal fun NoteFeed(page: Page, notes: List<Note>, contentPadding: PaddingValu
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
-        item(key = "header") { FeedHeader(page.title, notes.size) }
+        item(key = "header") { FeedHeader(page.title, notes.size, menu) }
         if (notes.isEmpty()) {
             item(key = "empty") { EmptyPage() }
         }
@@ -63,21 +70,26 @@ internal fun NoteFeed(page: Page, notes: List<Note>, contentPadding: PaddingValu
 }
 
 @Composable
-private fun FeedHeader(title: String, noteCount: Int) {
-    Column(Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth().padding(16.dp, 16.dp, 16.dp, 8.dp)) {
-        Text(
-            text = title,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (noteCount > 0) {
+private fun FeedHeader(title: String, noteCount: Int, menu: @Composable () -> Unit) {
+    Row(
+        Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(top = 8.dp)) {
             Text(
-                text = pluralStringResource(R.plurals.note_count, noteCount, noteCount),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+                text = title,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
             )
+            if (noteCount > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.note_count, noteCount, noteCount),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
+        menu()
     }
 }
 
