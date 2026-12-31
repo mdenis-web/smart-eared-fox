@@ -1,6 +1,7 @@
 package com.smartearedfox.presentation.pages
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,8 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +52,7 @@ private val LINE = 3.dp
 internal fun NoteFeed(
     page: Page,
     notes: List<Note>,
-    onCheck: (Note, Int, Boolean) -> Unit,
+    actions: PagesActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     menu: @Composable () -> Unit = {},
@@ -63,16 +67,16 @@ internal fun NoteFeed(
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
-        item(key = "header") { FeedHeader(page.title, notes.size, menu) }
+        item(key = "header") { FeedHeader(page.title, notes.size, onNoteAdd = { actions.onNoteAdd(page) }, menu) }
         if (notes.isEmpty()) {
-            item(key = "empty") { EmptyPage() }
+            item(key = "empty") { EmptyPage(onNoteAdd = { actions.onNoteAdd(page) }) }
         }
-        items(notes, key = Note::id) { note -> NoteItem(note, page, today, onCheck) }
+        items(notes, key = Note::id) { note -> NoteItem(note, page, today, actions) }
     }
 }
 
 @Composable
-private fun FeedHeader(title: String, noteCount: Int, menu: @Composable () -> Unit) {
+private fun FeedHeader(title: String, noteCount: Int, onNoteAdd: () -> Unit, menu: @Composable () -> Unit) {
     Row(
         Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
     ) {
@@ -91,12 +95,13 @@ private fun FeedHeader(title: String, noteCount: Int, menu: @Composable () -> Un
                 )
             }
         }
+        IconButton(onNoteAdd) { Icon(painterResource(R.drawable.ic_note_add), stringResource(R.string.note_add)) }
         menu()
     }
 }
 
 @Composable
-private fun EmptyPage() {
+private fun EmptyPage(onNoteAdd: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -109,23 +114,24 @@ private fun EmptyPage() {
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+        TextButton(onNoteAdd) { Text(stringResource(R.string.note_write)) }
     }
 }
 
 @Composable
-private fun NoteItem(note: Note, page: Page, today: LocalDate, onCheck: (Note, Int, Boolean) -> Unit) {
+private fun NoteItem(note: Note, page: Page, today: LocalDate, actions: PagesActions) {
     val line = tabColor(page.color)
     Column(
         Modifier
             .widthIn(max = MAX_WIDTH)
             .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.note_edit)) { actions.onNoteOpen(note, page) }
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .drawBehind {
                 val x = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - LINE.toPx()
                 drawRect(line, Offset(x, 0f), Size(LINE.toPx(), size.height))
             }
-            .padding(start = 15.dp, top = 2.dp, bottom = 2.dp)
-            .semantics(mergeDescendants = true) {},
+            .padding(start = 15.dp, top = 2.dp, bottom = 2.dp),
     ) {
         if (note.title.isNotBlank()) {
             Text(note.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
@@ -135,6 +141,6 @@ private fun NoteItem(note: Note, page: Page, today: LocalDate, onCheck: (Note, I
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        MarkdownText(note.body, onCheck = { offset, isChecked -> onCheck(note, offset, isChecked) })
+        MarkdownText(note.body, onCheck = { offset, isChecked -> actions.onCheck(note, offset, isChecked) })
     }
 }
