@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # CodeQL supports Kotlin up to 2.4. Remove this rule when it supports 2.5.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">=2.5"]
+    groups:
+      # These versions depend on each other, so they are raised together.
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*", "com.google.dagger*"]
+      androidx:
+        patterns: ["androidx.*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
