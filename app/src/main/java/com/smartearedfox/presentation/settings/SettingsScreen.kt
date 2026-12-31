@@ -1,0 +1,146 @@
+package com.smartearedfox.presentation.settings
+
+import android.os.Build
+import androidx.activity.compose.LocalActivity
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smartearedfox.R
+import com.smartearedfox.domain.model.AppLanguage
+import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.presentation.components.isLargeScreen
+
+private val MAX_WIDTH = 640.dp
+
+private enum class SettingsDialog { THEME, LANGUAGE }
+
+@get:StringRes
+private val AppTheme.title: Int
+    get() = when (this) {
+        AppTheme.SYSTEM -> R.string.settings_as_system
+        AppTheme.LIGHT -> R.string.settings_theme_light
+        AppTheme.DARK -> R.string.settings_theme_dark
+    }
+
+/** Every language is written in itself, so that it can be found after a wrong choice. */
+@get:StringRes
+private val AppLanguage.title: Int
+    get() = when (this) {
+        AppLanguage.SYSTEM -> R.string.settings_as_system
+        AppLanguage.ENGLISH -> R.string.language_english
+        AppLanguage.RUSSIAN -> R.string.language_russian
+    }
+
+@Composable
+fun SettingsScreen(
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val theme by viewModel.theme.collectAsStateWithLifecycle()
+    val isUpright by viewModel.isUpright.collectAsStateWithLifecycle()
+    var language by rememberSaveable { mutableStateOf(viewModel.language()) }
+    var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
+    val activity = LocalActivity.current
+    LifecycleResumeEffect(Unit) {
+        language = viewModel.language()
+        onPauseOrDispose {}
+    }
+
+    SettingsContent(
+        appearance = AppearanceState(theme, language, isUpright),
+        onThemeClick = { dialog = SettingsDialog.THEME },
+        onLanguageClick = { dialog = SettingsDialog.LANGUAGE },
+        onUprightChange = viewModel::onUprightChange,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    )
+    when (dialog) {
+        null -> Unit
+
+        SettingsDialog.THEME -> ChoiceDialog(
+            title = stringResource(R.string.settings_theme),
+            options = AppTheme.entries.map { it to stringResource(it.title) },
+            selected = theme,
+            onSelect = {
+                dialog = null
+                viewModel.onThemeChange(it)
+            },
+            onDismiss = { dialog = null },
+        )
+
+        SettingsDialog.LANGUAGE -> ChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = AppLanguage.entries.map { it to stringResource(it.title) },
+            selected = language,
+            onSelect = {
+                dialog = null
+                language = it
+                viewModel.onLanguageChange(it)
+                // Newer versions restart the screen themselves.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) activity?.recreate()
+            },
+            onDismiss = { dialog = null },
+        )
+    }
+}
+
+internal data class AppearanceState(val theme: AppTheme, val language: AppLanguage, val isUpright: Boolean)
+
+@Composable
+internal fun SettingsContent(
+    appearance: AppearanceState,
+    onThemeClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+    onUprightChange: (Boolean) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding)
+            .widthIn(max = MAX_WIDTH)
+            .padding(vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.tab_settings),
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() },
+        )
+        SectionTitle(R.string.settings_appearance)
+        SettingRow(stringResource(R.string.settings_theme), stringResource(appearance.theme.title), onThemeClick)
+        SettingRow(
+            title = stringResource(R.string.settings_language),
+            text = stringResource(appearance.language.title),
+            onClick = onLanguageClick,
+        )
+        if (!LocalConfiguration.current.isLargeScreen()) {
+            SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, onUprightChange)
+        }
+    }
+}

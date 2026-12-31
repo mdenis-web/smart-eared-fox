@@ -11,7 +11,7 @@ Smart Eared Fox should be usable by everyone. We aim for WCAG 2.2 level AA, appl
 - Touch targets of at least 48 dp.
 - Keyboard control with visible focus.
 - The "Remove animations" system setting.
-- Screens from 320 dp wide, both orientations, tablets and split screen.
+- Screens from 320 dp wide, both orientations, tablets and split screen. On phones "Do not turn the screen" in the settings keeps the app upright.
 
 Automated tests check contrast and the screens. See the rules in [AGENTS.md](AGENTS.md).
 
