@@ -1,6 +1,7 @@
 package com.smartearedfox.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.isRoot
@@ -14,6 +15,8 @@ import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.presentation.editor.EditorScreen
+import com.smartearedfox.presentation.editor.OpenedNote
 import com.smartearedfox.presentation.main.MainLayout
 import com.smartearedfox.presentation.main.Tab
 import com.smartearedfox.presentation.pages.PageDialog
@@ -63,6 +66,19 @@ class AccessibilityTest {
 
     @Test
     fun emptyPageDark() = check(isDark = true) { Pages(isLow = false, notes = emptyList()) }
+
+    @Test
+    fun editorLight() = check(isDark = false) { Editor(isLow = false) }
+
+    @Test
+    fun editorDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Editor(isLow = false) }
+
+    @Test
+    fun editorDarkInLowWindow() = check(isDark = true) { Editor(isLow = true) }
+
+    @Composable
+    private fun Editor(isLow: Boolean) =
+        EditorScreen(remember { OpenedNote("1", "Ideas", NOTES[0]) }, {}, {}, isLow = isLow)
 
     @Test
     fun newPageLight() = check(isDark = false) { NewPage() }

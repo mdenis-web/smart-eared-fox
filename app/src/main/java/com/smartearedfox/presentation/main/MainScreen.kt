@@ -26,19 +26,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.components.rememberMessages
 import com.smartearedfox.presentation.components.screenEdges
+import com.smartearedfox.presentation.editor.EditorScreen
+import com.smartearedfox.presentation.editor.EditorViewModel
 import com.smartearedfox.presentation.pages.PagesScreen
 import com.smartearedfox.presentation.settings.SettingsScreen
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
+fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltViewModel()) {
     var tab by rememberSaveable { mutableStateOf(Tab.PAGES) }
     val messages = rememberMessages()
     val notReady = stringResource(R.string.record_not_ready)
+    val noteDeleted = stringResource(R.string.empty_note_deleted)
+    val undo = stringResource(R.string.undo)
     val screens = rememberSaveableStateHolder()
+    val note by editor.opened.collectAsStateWithLifecycle()
+    note?.let { opened ->
+        val onClose = {
+            editor.onClose { id ->
+                messages.show(noteDeleted, undo, onAction = { editor.onRestore(id, opened.pageId) })
+            }
+        }
+        EditorScreen(opened, editor::onSave, onClose, modifier)
+        return
+    }
     BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
     MainLayout(
         selected = tab,
@@ -50,7 +66,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         // Every tab keeps its place in the list.
         screens.SaveableStateProvider(tab.name) {
             when (tab) {
-                Tab.PAGES -> PagesScreen(padding, messages)
+                Tab.PAGES -> PagesScreen(padding, messages, editor::onNew, editor::onOpen)
                 Tab.SETTINGS -> SettingsScreen(padding)
             }
         }

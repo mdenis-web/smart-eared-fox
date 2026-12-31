@@ -11,6 +11,8 @@ internal class PagesActions(
     val onPin: (Page) -> Unit = {},
     val onMove: (Page, Move) -> Unit = { _, _ -> },
     val onDelete: (Page) -> Unit = {},
+    val onNoteAdd: (Page) -> Unit = {},
+    val onNoteOpen: (Note, Page) -> Unit = { _, _ -> },
     /** Gets the note, the place of the checkbox in its text and the new state. */
     val onCheck: (Note, Int, Boolean) -> Unit = { _, _, _ -> },
     val onRenameNotebook: () -> Unit = {},

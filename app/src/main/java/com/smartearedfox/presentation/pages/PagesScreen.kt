@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
+import com.smartearedfox.domain.model.Note
+import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLowScreen
@@ -46,6 +48,8 @@ private enum class PagesDialog { ADD, EDIT, RENAME_NOTEBOOK }
 fun PagesScreen(
     contentPadding: PaddingValues,
     messages: Messages,
+    onNoteAdd: (Page) -> Unit,
+    onNoteOpen: (Note, Page) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PagesViewModel = hiltViewModel(),
 ) {
@@ -67,6 +71,8 @@ fun PagesScreen(
             viewModel.onPageDelete(page.id)
             messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
         },
+        onNoteAdd = onNoteAdd,
+        onNoteOpen = onNoteOpen,
         onCheck = viewModel::onCheck,
         onRenameNotebook = { dialog = PagesDialog.RENAME_NOTEBOOK },
     )
@@ -149,7 +155,7 @@ internal fun PagesContent(
                 NoteFeed(
                     page = page,
                     notes = state.notes,
-                    onCheck = actions.onCheck,
+                    actions = actions,
                     contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     modifier = Modifier
                         .weight(1f)
