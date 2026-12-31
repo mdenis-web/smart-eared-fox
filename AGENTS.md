@@ -28,6 +28,14 @@ build: raise compileSdk to 37
 
 AI agents commit and push only when the user explicitly asks.
 
+## Pull requests
+
+- Changes reach `master` only through a pull request.
+- Never merge while a CI check is failing, still running or missing. GitHub blocks it too: do not bypass or weaken this protection.
+- Fix the cause of a failed check. Do not switch the check off, skip the test or raise a limit just to make it pass.
+- A new CI job that runs on pull requests is added to the required checks of the `master` ruleset. It must run on every pull request: a required check that is skipped by a path filter blocks the merge forever.
+- AI agents merge only when the user explicitly asks.
+
 ## Language
 
 Everything in Git is in English: documents, code, comments, commit messages, pull requests.
