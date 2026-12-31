@@ -61,6 +61,7 @@ internal fun NoteMenuContent(note: Note, actions: NoteMenuActions, modifier: Mod
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
         )
         MenuRow(R.string.note_edit, R.drawable.ic_edit, actions.onEdit)
+        ShareWay.entries.forEach { way -> MenuRow(way.title, way.icon, onClick = { actions.onShare(way) }) }
         actions.onMove?.let { MenuRow(R.string.note_move, R.drawable.ic_forward, it) }
         MenuRow(R.string.note_delete, R.drawable.ic_delete, actions.onDelete, MaterialTheme.colorScheme.error)
     }

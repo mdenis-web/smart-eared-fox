@@ -64,6 +64,12 @@
         <item quantity="many">Удалённое хранится %d дней</item>
         <item quantity="other">Удалённое хранится %d дня</item>
     </plurals>
+    <string name="share_text">Поделиться текстом</string>
+    <string name="share_file">Поделиться файлом .md</string>
+    <string name="copy">Скопировать</string>
+    <string name="copied">Скопировано</string>
+    <string name="share_too_long">Текст слишком длинный. Поделитесь файлом.</string>
+    <string name="share_failed">Не удалось создать файл</string>
     <plurals name="note_count">
         <item quantity="one">%d заметка</item>
         <item quantity="few">%d заметки</item>

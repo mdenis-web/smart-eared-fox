@@ -62,6 +62,12 @@
         <item quantity="one">Deleted notes are kept for %d day</item>
         <item quantity="other">Deleted notes are kept for %d days</item>
     </plurals>
+    <string name="share_text">Share as text</string>
+    <string name="share_file">Share as an .md file</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="share_too_long">The text is too long. Share it as a file.</string>
+    <string name="share_failed">The file could not be created</string>
     <plurals name="note_count">
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>

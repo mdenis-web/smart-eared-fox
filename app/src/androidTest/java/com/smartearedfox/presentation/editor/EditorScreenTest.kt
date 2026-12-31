@@ -1,6 +1,8 @@
 package com.smartearedfox.presentation.editor
 
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -19,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.smartearedfox.R
 import com.smartearedfox.presentation.theme.FoxTheme
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,9 +106,13 @@ class EditorScreenTest {
         composeRule.onNodeWithText(context.getString(R.string.done)).assertExists()
     }
 
+    @OptIn(ExperimentalComposeUiApi::class)
     private fun show(isLow: Boolean = false) = composeRule.setContent {
-        FoxTheme {
-            EditorScreen(note, { saved += note.body.text.toString() }, { isClosed = true }, isLow = isLow)
+        // The system keyboard would slide in and move the buttons away from under a click.
+        InterceptPlatformTextInput({ _, _ -> awaitCancellation() }) {
+            FoxTheme {
+                EditorScreen(note, { saved += note.body.text.toString() }, { isClosed = true }, isLow = isLow)
+            }
         }
     }
 

@@ -63,6 +63,7 @@ fun PagesScreen(
     val undo = stringResource(R.string.undo)
     var dialog by rememberSaveable { mutableStateOf<PagesDialog?>(null) }
     var chosenNote by rememberSaveable { mutableStateOf<String?>(null) }
+    val sharing = rememberSharing(messages, noteViewModel)
     LaunchedEffect(Unit) { viewModel.onOpen(firstPageTitle) }
     val actions = PagesActions(
         onSelect = viewModel::onPageSelect,
@@ -74,6 +75,7 @@ fun PagesScreen(
             viewModel.onPageDelete(page.id)
             messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
         },
+        onShare = { page, way -> sharing.share(page, state?.notes.orEmpty(), way) },
         onNoteAdd = onNoteAdd,
         onNoteClick = { chosenNote = it.id },
         onCheck = noteViewModel::onCheck,
@@ -100,6 +102,7 @@ private fun ChosenNote(
     onOpen: (Note, Page) -> Unit,
     onClose: () -> Unit,
 ) {
+    val sharing = rememberSharing(messages, viewModel)
     var isMoving by rememberSaveable { mutableStateOf(false) }
     val undo = stringResource(R.string.undo)
     val deleted = stringResource(R.string.note_deleted)
@@ -123,6 +126,10 @@ private fun ChosenNote(
         onEdit = {
             onClose()
             state.selected?.let { onOpen(note, it) }
+        },
+        onShare = { way ->
+            onClose()
+            sharing.share(note, way)
         },
         onMove = { isMoving = true }.takeIf { otherPages.isNotEmpty() },
         onDelete = {
