@@ -35,6 +35,8 @@ AI agents commit and push only when the user explicitly asks.
 - Fix the cause of a failed check. Do not switch the check off, skip the test or raise a limit just to make it pass.
 - A new CI job that runs on pull requests is added to the required checks of the `master` ruleset. It must run on every pull request: a required check that is skipped by a path filter blocks the merge forever.
 - AI agents merge only when the user explicitly asks.
+- Delete branches that are no longer needed, locally and on GitHub. GitHub deletes the branch of a merged pull request itself; run `git fetch --prune` and delete the local copy.
+- Before deleting a branch, make sure that its commits are in `master`. If they are not, ask the owner first.
 
 ## Language
 
