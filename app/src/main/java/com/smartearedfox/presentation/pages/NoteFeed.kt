@@ -125,7 +125,7 @@ private fun NoteItem(note: Note, page: Page, today: LocalDate, actions: PagesAct
         Modifier
             .widthIn(max = MAX_WIDTH)
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.note_edit)) { actions.onNoteOpen(note, page) }
+            .clickable(onClickLabel = stringResource(R.string.note_actions)) { actions.onNoteClick(note) }
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .drawBehind {
                 val x = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width - LINE.toPx()

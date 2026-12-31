@@ -9,6 +9,7 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.VoiceDraft
+import com.smartearedfox.domain.usecase.EraseOldTrash
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -181,7 +182,7 @@ class NotebookDatabaseTest {
         // The second deletion does not prolong the term.
         trash.deleteNote(old.id)
         clock.now += Duration.ofDays(11)
-        trash.erase(clock.now - Duration.ofDays(30))
+        EraseOldTrash(trash, clock)()
         assertNull(notes.find(old.id))
         assertNotNull(notes.find(recent.id))
         assertEquals(listOf(live), notes.notes(page.id).first())

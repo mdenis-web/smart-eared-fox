@@ -36,6 +36,7 @@ import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.EditorViewModel
 import com.smartearedfox.presentation.pages.PagesScreen
 import com.smartearedfox.presentation.settings.SettingsScreen
+import com.smartearedfox.presentation.trash.TrashScreen
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltViewModel()) {
@@ -44,6 +45,7 @@ fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltView
     val notReady = stringResource(R.string.record_not_ready)
     val noteDeleted = stringResource(R.string.empty_note_deleted)
     val undo = stringResource(R.string.undo)
+    var isTrashOpen by rememberSaveable { mutableStateOf(false) }
     val screens = rememberSaveableStateHolder()
     val note by editor.opened.collectAsStateWithLifecycle()
     note?.let { opened ->
@@ -53,6 +55,10 @@ fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltView
             }
         }
         EditorScreen(opened, editor::onSave, onClose, modifier)
+        return
+    }
+    if (isTrashOpen) {
+        TrashScreen(onClose = { isTrashOpen = false }, modifier)
         return
     }
     BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
@@ -67,7 +73,7 @@ fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltView
         screens.SaveableStateProvider(tab.name) {
             when (tab) {
                 Tab.PAGES -> PagesScreen(padding, messages, editor::onNew, editor::onOpen)
-                Tab.SETTINGS -> SettingsScreen(padding)
+                Tab.SETTINGS -> SettingsScreen(onTrashClick = { isTrashOpen = true }, padding)
             }
         }
     }
