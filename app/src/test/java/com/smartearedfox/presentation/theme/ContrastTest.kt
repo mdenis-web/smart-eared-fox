@@ -32,6 +32,8 @@ class ContrastTest {
         }
         assertContrast("text on accent", scheme.onPrimary, scheme.primary, TEXT)
         assertContrast("text on a main button", scheme.onPrimaryContainer, scheme.primaryContainer, TEXT)
+        assertContrast("text of a message", scheme.inverseOnSurface, scheme.inverseSurface, TEXT)
+        assertContrast("button of a message", scheme.inversePrimary, scheme.inverseSurface, TEXT)
         assertContrast("text on error", scheme.onError, scheme.error, TEXT)
     }
 

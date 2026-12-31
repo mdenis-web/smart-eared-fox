@@ -130,6 +130,8 @@ When a document needs a change:
 ## Every screen is adaptive and accessible
 
 - It works from 320 dp wide, on phones, foldables, tablets and in split screen, in both orientations. Choose the layout by window size, not by device.
+- Below 480 dp of window height the bar with the microphone moves from the bottom to the side.
+- "Do not turn the screen" in the settings is off by default and works only on phones. Landscape must work anyway.
 - Rotation and resizing keep the entered text, open panels, the place in a list and a running recording.
 - System text at 200% cuts nothing important. Touch targets are at least 48 dp.
 - Contrast follows WCAG 2.2 AA: 4.5:1 for text, 3:1 for large text, icons and borders of controls. Color is never the only sign, including the colors of page tabs.

@@ -6,9 +6,18 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
+import com.smartearedfox.domain.model.AppLanguage
+import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.presentation.main.MainLayout
+import com.smartearedfox.presentation.main.Tab
+import com.smartearedfox.presentation.pages.PagesScreen
+import com.smartearedfox.presentation.settings.AppearanceState
+import com.smartearedfox.presentation.settings.ChoiceDialog
+import com.smartearedfox.presentation.settings.SettingsContent
 import com.smartearedfox.presentation.theme.FoxTheme
 import org.junit.Rule
 import org.junit.Test
@@ -22,10 +31,37 @@ class AccessibilityTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun welcomeLight() = check(isDark = false) { WelcomeScreen() }
+    fun pagesLight() = check(isDark = false) { Pages(isLow = false) }
 
     @Test
-    fun welcomeDarkWithLargeText() = check(isDark = true, fontScale = 2f) { WelcomeScreen() }
+    fun pagesDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Pages(isLow = false) }
+
+    @Test
+    fun settingsLightInLowWindow() = check(isDark = false) { Settings(isLow = true) }
+
+    @Test
+    fun settingsDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Settings(isLow = false) }
+
+    @Test
+    fun settingsDarkInLowWindowWithLargeText() = check(isDark = true, fontScale = 2f) { Settings(isLow = true) }
+
+    @Test
+    fun choiceLight() = check(isDark = false) { Choice() }
+
+    @Test
+    fun choiceDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Choice() }
+
+    @Composable
+    private fun Pages(isLow: Boolean) = MainLayout(Tab.PAGES, {}, {}, isLow = isLow) { PagesScreen(it) }
+
+    @Composable
+    private fun Settings(isLow: Boolean) = MainLayout(Tab.SETTINGS, {}, {}, isLow = isLow) { padding ->
+        SettingsContent(AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true), {}, {}, {}, padding)
+    }
+
+    @Composable
+    private fun Choice() =
+        ChoiceDialog("Theme", listOf(1 to "Light", 2 to "Dark"), selected = 1, onSelect = {}, onDismiss = {})
 
     private fun check(isDark: Boolean, fontScale: Float = 1f, content: @Composable () -> Unit) {
         composeRule.enableAccessibilityChecks()
@@ -34,6 +70,7 @@ class AccessibilityTest {
                 FoxTheme(isDark, content)
             }
         }
-        composeRule.onNode(isRoot()).tryPerformAccessibilityChecks()
+        // A dialog has a root of its own.
+        composeRule.onAllNodes(isRoot()).onLast().tryPerformAccessibilityChecks()
     }
 }

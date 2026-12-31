@@ -1,4 +1,16 @@
 <resources>
     <string name="app_name">Умный Ушастый Лис</string>
-    <string name="tagline">Скажи — лис запишет</string>
+    <string name="cancel">Отмена</string>
+    <string name="tab_pages">Страницы</string>
+    <string name="tab_settings">Настройки</string>
+    <string name="record">Записать голосом</string>
+    <string name="record_not_ready">Запись голосом ещё не готова</string>
+    <string name="pages_not_ready">Здесь будут страницы с заметками</string>
+    <string name="settings_appearance">Вид</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_language">Язык приложения</string>
+    <string name="settings_as_system">Как в системе</string>
+    <string name="settings_upright">Не поворачивать экран</string>
 </resources>
