@@ -113,6 +113,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
 
+    implementation(libs.jetbrains.markdown)
     implementation(libs.timber)
 
     testImplementation(libs.junit)

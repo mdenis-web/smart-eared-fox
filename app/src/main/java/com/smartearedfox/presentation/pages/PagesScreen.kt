@@ -67,6 +67,7 @@ fun PagesScreen(
             viewModel.onPageDelete(page.id)
             messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
         },
+        onCheck = viewModel::onCheck,
         onRenameNotebook = { dialog = PagesDialog.RENAME_NOTEBOOK },
     )
     // Nothing is shown while the pages are read: a short "no notes" would frighten.
@@ -148,6 +149,7 @@ internal fun PagesContent(
                 NoteFeed(
                     page = page,
                     notes = state.notes,
+                    onCheck = actions.onCheck,
                     contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     modifier = Modifier
                         .weight(1f)

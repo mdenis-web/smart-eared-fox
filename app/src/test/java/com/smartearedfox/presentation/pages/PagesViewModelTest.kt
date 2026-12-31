@@ -205,6 +205,8 @@ class PagesViewModelTest {
 
         override suspend fun edit(id: String, title: String, body: String) = Unit
 
+        override suspend fun check(id: String, offset: Int, isChecked: Boolean) = Unit
+
         override suspend fun move(id: String, toPageId: String) = Unit
     }
 

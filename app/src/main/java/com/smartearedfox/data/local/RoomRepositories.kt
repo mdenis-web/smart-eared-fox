@@ -5,6 +5,7 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.Trash
+import com.smartearedfox.domain.model.withCheckbox
 import com.smartearedfox.domain.repository.NoteRepository
 import com.smartearedfox.domain.repository.PageRepository
 import com.smartearedfox.domain.repository.TrashRepository
@@ -52,6 +53,9 @@ class RoomNoteRepository @Inject constructor(private val dao: NoteDao, private v
     }
 
     override suspend fun edit(id: String, title: String, body: String) = dao.edit(id, title, body, clock.millis())
+
+    override suspend fun check(id: String, offset: Int, isChecked: Boolean) =
+        dao.changeBody(id, clock.millis()) { it.withCheckbox(offset, isChecked) }
 
     override suspend fun move(id: String, toPageId: String) = dao.move(id, toPageId, clock.millis())
 }

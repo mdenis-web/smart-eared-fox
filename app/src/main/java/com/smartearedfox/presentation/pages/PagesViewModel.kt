@@ -98,6 +98,10 @@ class PagesViewModel @Inject constructor(
         }
     }
 
+    fun onCheck(note: Note, offset: Int, isChecked: Boolean) {
+        viewModelScope.launch { noteRepository.check(note.id, offset, isChecked) }
+    }
+
     /** A title equal to the default one is not saved, so it keeps following the language. */
     fun onNotebookRename(title: String, defaultTitle: String) =
         titleRepository.setTitle(title.takeIf { it != defaultTitle })

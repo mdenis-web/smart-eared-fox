@@ -13,6 +13,8 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -80,6 +82,17 @@ class PagesContentTest {
             assertTrue("$bounds", bounds.height >= 48.dp && bounds.width >= 48.dp)
         }
         composeRule.onNode(isTab("Page 1")).performClick().assertIsSelected()
+    }
+
+    @Test
+    fun checkboxIsMarkedInTheFeed() {
+        state = state.copy(notes = listOf(sampleNote("n", "Shop", "**Today**\n\n- [ ] milk\n- [x] bread")))
+        show(fontScale = 2f)
+        composeRule.onNodeWithText("bread").assertIsOn()
+        val milk = composeRule.onNodeWithText("milk").assertIsOff()
+        assertTrue(milk.getBoundsInRoot().height >= 48.dp)
+        milk.performClick()
+        assertEquals(listOf("n 13 true"), clicks)
     }
 
     @Test
@@ -157,6 +170,7 @@ class PagesContentTest {
             actions = PagesActions(
                 onSelect = { id -> state = state.copy(selected = pages.first { it.id == id }) },
                 onAdd = { clicks += "add" },
+                onCheck = { note, offset, isChecked -> clicks += "${note.id} $offset $isChecked" },
                 onMove = { page, move -> clicks += "${page.id} $move" },
                 onDelete = { page -> clicks += "delete ${page.id}" },
             ),

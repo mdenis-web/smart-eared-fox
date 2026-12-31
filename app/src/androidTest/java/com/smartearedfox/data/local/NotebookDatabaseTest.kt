@@ -69,6 +69,16 @@ class NotebookDatabaseTest {
     }
 
     @Test
+    fun quickChecksDoNotUndoEachOther() = runTest {
+        val page = pages.add("a", PageColor.SAGE)
+        val note = notes.add(page.id, "", "- [ ] a\n- [ ] b")
+        notes.check(note.id, offset = 2, isChecked = true)
+        notes.check(note.id, offset = 10, isChecked = true)
+        notes.check(note.id, offset = 5, isChecked = true)
+        assertEquals("- [x] a\n- [x] b", notes.find(note.id)?.body)
+    }
+
+    @Test
     fun pagesKeepTheChosenOrderAndPinnedOnesComeFirst() = runTest {
         val (a, b, c) = listOf("a", "b", "c").map { pages.add(it, PageColor.SAGE) }
         assertEquals(listOf("a", "b", "c"), titles())

@@ -126,6 +126,13 @@ interface NoteDao {
     @Query("UPDATE notes SET title = :title, body = :body, updatedAtMs = :nowMs WHERE id = :id")
     suspend fun edit(id: String, title: String, body: String, nowMs: Long)
 
+    /** Works with the saved text, so quick changes one after another do not undo each other. */
+    @Transaction
+    suspend fun changeBody(id: String, nowMs: Long, change: (String) -> String?) {
+        val note = find(id) ?: return
+        change(note.body)?.let { edit(id, note.title, it, nowMs) }
+    }
+
     @Query("UPDATE notes SET pageId = :pageId, updatedAtMs = :nowMs WHERE id = :id")
     suspend fun move(id: String, pageId: String, nowMs: Long)
 }
