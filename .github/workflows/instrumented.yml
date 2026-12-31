@@ -57,7 +57,7 @@ jobs:
           script: |
             adb shell wm size 640x1280
             adb shell wm density 320
-            ./gradlew connectedDebugAndroidTest || { adb logcat -d -b all > device-log.txt; exit 1; }
+            { ./gradlew connectedDebugAndroidTest --continue && sh scripts/check-device-tests.sh; } || { adb logcat -d -b all > device-log.txt; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
