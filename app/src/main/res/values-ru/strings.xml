@@ -44,6 +44,26 @@
     <string name="format_bold">Жирный</string>
     <string name="format_italic">Курсив</string>
     <string name="format_heading">Подзаголовок</string>
+    <string name="note">Заметка</string>
+    <string name="note_actions">Действия с заметкой</string>
+    <string name="note_move">Перенести на другую страницу</string>
+    <string name="note_delete">Удалить</string>
+    <string name="note_deleted">Заметка удалена</string>
+    <string name="note_moved">Заметка перенесена</string>
+    <string name="settings_notes">Заметки</string>
+    <string name="trash">Корзина</string>
+    <string name="trash_empty">В корзине пусто</string>
+    <string name="trash_restore">Вернуть</string>
+    <string name="trash_restore_name">Вернуть: %1$s</string>
+    <string name="trash_deleted_at">%1$s, удалено: %2$s</string>
+    <string name="trash_choose_page">Страница этой заметки удалена. Куда её вернуть?</string>
+    <string name="trash_no_pages">Страниц нет. Сначала верните или создайте страницу.</string>
+    <plurals name="trash_kept">
+        <item quantity="one">Удалённое хранится %d день</item>
+        <item quantity="few">Удалённое хранится %d дня</item>
+        <item quantity="many">Удалённое хранится %d дней</item>
+        <item quantity="other">Удалённое хранится %d дня</item>
+    </plurals>
     <plurals name="note_count">
         <item quantity="one">%d заметка</item>
         <item quantity="few">%d заметки</item>

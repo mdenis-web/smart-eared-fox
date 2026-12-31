@@ -44,6 +44,24 @@
     <string name="format_bold">Bold</string>
     <string name="format_italic">Italic</string>
     <string name="format_heading">Heading</string>
+    <string name="note">Note</string>
+    <string name="note_actions">Note actions</string>
+    <string name="note_move">Move to another page</string>
+    <string name="note_delete">Delete</string>
+    <string name="note_deleted">Note deleted</string>
+    <string name="note_moved">Note moved</string>
+    <string name="settings_notes">Notes</string>
+    <string name="trash">Trash</string>
+    <string name="trash_empty">The trash is empty</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_restore_name">Restore: %1$s</string>
+    <string name="trash_deleted_at">%1$s, deleted: %2$s</string>
+    <string name="trash_choose_page">The page of the note is deleted. Where to return it?</string>
+    <string name="trash_no_pages">There are no pages. Restore or add one first.</string>
+    <plurals name="trash_kept">
+        <item quantity="one">Deleted notes are kept for %d day</item>
+        <item quantity="other">Deleted notes are kept for %d days</item>
+    </plurals>
     <plurals name="note_count">
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>

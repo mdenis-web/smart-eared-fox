@@ -38,6 +38,7 @@ import com.smartearedfox.R
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.theme.tabColor
@@ -52,6 +53,7 @@ fun PagesScreen(
     onNoteOpen: (Note, Page) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PagesViewModel = hiltViewModel(),
+    noteViewModel: NoteViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val defaultTitle = stringResource(R.string.notebook_title)
@@ -60,6 +62,7 @@ fun PagesScreen(
     val deleted = stringResource(R.string.page_deleted)
     val undo = stringResource(R.string.undo)
     var dialog by rememberSaveable { mutableStateOf<PagesDialog?>(null) }
+    var chosenNote by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { viewModel.onOpen(firstPageTitle) }
     val actions = PagesActions(
         onSelect = viewModel::onPageSelect,
@@ -72,8 +75,8 @@ fun PagesScreen(
             messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
         },
         onNoteAdd = onNoteAdd,
-        onNoteOpen = onNoteOpen,
-        onCheck = viewModel::onCheck,
+        onNoteClick = { chosenNote = it.id },
+        onCheck = noteViewModel::onCheck,
         onRenameNotebook = { dialog = PagesDialog.RENAME_NOTEBOOK },
     )
     // Nothing is shown while the pages are read: a short "no notes" would frighten.
@@ -82,6 +85,53 @@ fun PagesScreen(
     dialog?.let { open ->
         OpenedDialog(open, shown, notebookTitle, viewModel, defaultTitle, onClose = { dialog = null })
     }
+    shown.notes.find { it.id == chosenNote }?.let { note ->
+        ChosenNote(note, shown, messages, noteViewModel, onNoteOpen, onClose = { chosenNote = null })
+    }
+}
+
+/** The menu of a note, and then the choice of a page for it. */
+@Composable
+private fun ChosenNote(
+    note: Note,
+    state: PagesState,
+    messages: Messages,
+    viewModel: NoteViewModel,
+    onOpen: (Note, Page) -> Unit,
+    onClose: () -> Unit,
+) {
+    var isMoving by rememberSaveable { mutableStateOf(false) }
+    val undo = stringResource(R.string.undo)
+    val deleted = stringResource(R.string.note_deleted)
+    val moved = stringResource(R.string.note_moved)
+    val otherPages = state.pages.filter { it.id != note.pageId }
+    if (isMoving) {
+        ChoiceDialog(
+            title = stringResource(R.string.note_move),
+            options = otherPages.map { it.id to it.title },
+            selected = null,
+            onSelect = { pageId ->
+                onClose()
+                viewModel.onMove(note, pageId)
+                messages.show(moved, undo, onAction = { viewModel.onMove(note, note.pageId) })
+            },
+            onDismiss = onClose,
+        )
+        return
+    }
+    val actions = NoteMenuActions(
+        onEdit = {
+            onClose()
+            state.selected?.let { onOpen(note, it) }
+        },
+        onMove = { isMoving = true }.takeIf { otherPages.isNotEmpty() },
+        onDelete = {
+            onClose()
+            viewModel.onDelete(note)
+            messages.show(deleted, undo, onAction = { viewModel.onRestore(note) })
+        },
+    )
+    NoteMenu(note, actions, onDismiss = onClose)
 }
 
 @Composable

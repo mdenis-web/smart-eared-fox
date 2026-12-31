@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.domain.usecase.TRASH_DAYS
+import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.components.isLargeScreen
 
 private val MAX_WIDTH = 640.dp
@@ -55,6 +58,7 @@ private val AppLanguage.title: Int
 
 @Composable
 fun SettingsScreen(
+    onTrashClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -74,6 +78,7 @@ fun SettingsScreen(
         onThemeClick = { dialog = SettingsDialog.THEME },
         onLanguageClick = { dialog = SettingsDialog.LANGUAGE },
         onUprightChange = viewModel::onUprightChange,
+        onTrashClick = onTrashClick,
         contentPadding = contentPadding,
         modifier = modifier,
     )
@@ -115,6 +120,7 @@ internal fun SettingsContent(
     onThemeClick: () -> Unit,
     onLanguageClick: () -> Unit,
     onUprightChange: (Boolean) -> Unit,
+    onTrashClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -142,5 +148,11 @@ internal fun SettingsContent(
         if (!LocalConfiguration.current.isLargeScreen()) {
             SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, onUprightChange)
         }
+        SectionTitle(R.string.settings_notes)
+        SettingRow(
+            title = stringResource(R.string.trash),
+            text = pluralStringResource(R.plurals.trash_kept, TRASH_DAYS, TRASH_DAYS),
+            onClick = onTrashClick,
+        )
     }
 }

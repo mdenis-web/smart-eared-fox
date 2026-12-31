@@ -1,5 +1,6 @@
 package com.smartearedfox.presentation
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -13,12 +14,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.domain.model.Deleted
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.domain.model.Trash
+import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.OpenedNote
 import com.smartearedfox.presentation.main.MainLayout
 import com.smartearedfox.presentation.main.Tab
+import com.smartearedfox.presentation.pages.NoteMenuActions
+import com.smartearedfox.presentation.pages.NoteMenuContent
 import com.smartearedfox.presentation.pages.PageDialog
 import com.smartearedfox.presentation.pages.PagesActions
 import com.smartearedfox.presentation.pages.PagesContent
@@ -26,9 +32,11 @@ import com.smartearedfox.presentation.pages.PagesContentTest.Companion.sampleNot
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.samplePage
 import com.smartearedfox.presentation.pages.PagesState
 import com.smartearedfox.presentation.settings.AppearanceState
-import com.smartearedfox.presentation.settings.ChoiceDialog
 import com.smartearedfox.presentation.settings.SettingsContent
 import com.smartearedfox.presentation.theme.FoxTheme
+import com.smartearedfox.presentation.trash.TrashContent
+import com.smartearedfox.presentation.trash.TrashState
+import java.time.Instant
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +89,27 @@ class AccessibilityTest {
         EditorScreen(remember { OpenedNote("1", "Ideas", NOTES[0]) }, {}, {}, isLow = isLow)
 
     @Test
+    fun noteMenuLight() = check(isDark = false) { NoteActions() }
+
+    @Test
+    fun noteMenuDarkWithLargeText() = check(isDark = true, fontScale = 2f) { NoteActions() }
+
+    @Composable
+    private fun NoteActions() = Surface { NoteMenuContent(NOTES[0], NoteMenuActions(onMove = {})) }
+
+    @Test
+    fun trashLight() = check(isDark = false) { DeletedItems() }
+
+    @Test
+    fun trashDarkWithLargeText() = check(isDark = true, fontScale = 2f) { DeletedItems() }
+
+    @Composable
+    private fun DeletedItems() {
+        val trash = Trash(PAGES.take(1).map { Deleted(it, Instant.EPOCH) }, NOTES.map { Deleted(it, Instant.EPOCH) })
+        TrashContent(TrashState(trash, PAGES), {}, {}, { _, _ -> })
+    }
+
+    @Test
     fun newPageLight() = check(isDark = false) { NewPage() }
 
     @Test
@@ -97,7 +126,7 @@ class AccessibilityTest {
 
     @Composable
     private fun Settings(isLow: Boolean) = MainLayout(Tab.SETTINGS, {}, {}, isLow = isLow) { padding ->
-        SettingsContent(AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true), {}, {}, {}, padding)
+        SettingsContent(AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true), {}, {}, {}, {}, padding)
     }
 
     @Composable
