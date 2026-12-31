@@ -1,8 +1,8 @@
 name: Instrumented tests
 
 on:
+  # No path filter: these checks are required, and a skipped one would block the merge.
   pull_request:
-    paths-ignore: ["**.md"]
   schedule:
     - cron: "43 3 * * 3"
   workflow_dispatch:
