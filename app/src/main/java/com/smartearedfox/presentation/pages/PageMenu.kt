@@ -54,6 +54,9 @@ internal fun PageMenu(
             if (state.pages.moved(page.id, Move.FORWARD) != null) {
                 Item(R.string.page_move_forward, R.drawable.ic_forward) { actions.onMove(page, Move.FORWARD) }
             }
+            if (state.notes.isNotEmpty()) {
+                ShareWay.entries.forEach { way -> Item(way.title, way.icon) { actions.onShare(page, way) } }
+            }
             // A low window has no title of the notebook with its button.
             if (isLow) Item(R.string.notebook_rename, R.drawable.ic_edit, actions.onRenameNotebook)
             Item(R.string.page_delete, R.drawable.ic_delete) { actions.onDelete(page) }
