@@ -13,6 +13,9 @@ interface PageRepository {
     val pages: Flow<List<Page>>
 
     suspend fun add(title: String, color: PageColor): Page
+
+    /** Does nothing if there is a page already, also a deleted one. */
+    suspend fun addFirst(title: String, color: PageColor)
     suspend fun edit(id: String, title: String, color: PageColor)
     suspend fun setPinned(id: String, isPinned: Boolean)
 

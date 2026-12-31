@@ -6,7 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /** White on it has a contrast of only 3:1, so the text on it is dark. */
-private val BrandOrange = Color(0xFFE8752A)
+internal val BrandOrange = Color(0xFFE8752A)
 private val OnBrandOrange = Color(0xFF2A1405)
 
 /** Primary is for text, icons and focus. The brand orange of main buttons is the primary container. */

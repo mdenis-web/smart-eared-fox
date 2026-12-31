@@ -12,9 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.domain.model.Note
+import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.presentation.main.MainLayout
 import com.smartearedfox.presentation.main.Tab
-import com.smartearedfox.presentation.pages.PagesScreen
+import com.smartearedfox.presentation.pages.PagesContent
+import com.smartearedfox.presentation.pages.PagesContentTest.Companion.sampleNote
+import com.smartearedfox.presentation.pages.PagesContentTest.Companion.samplePage
+import com.smartearedfox.presentation.pages.PagesState
 import com.smartearedfox.presentation.settings.AppearanceState
 import com.smartearedfox.presentation.settings.ChoiceDialog
 import com.smartearedfox.presentation.settings.SettingsContent
@@ -51,8 +56,17 @@ class AccessibilityTest {
     @Test
     fun choiceDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Choice() }
 
+    @Test
+    fun pagesLightInLowWindow() = check(isDark = false) { Pages(isLow = true) }
+
+    @Test
+    fun emptyPageDark() = check(isDark = true) { Pages(isLow = false, notes = emptyList()) }
+
     @Composable
-    private fun Pages(isLow: Boolean) = MainLayout(Tab.PAGES, {}, {}, isLow = isLow) { PagesScreen(it) }
+    private fun Pages(isLow: Boolean, notes: List<Note> = NOTES) =
+        MainLayout(Tab.PAGES, {}, {}, isLow = isLow) { padding ->
+            PagesContent(PagesState(PAGES, PAGES[1], notes), {}, padding, isLow = isLow)
+        }
 
     @Composable
     private fun Settings(isLow: Boolean) = MainLayout(Tab.SETTINGS, {}, {}, isLow = isLow) { padding ->
@@ -72,5 +86,10 @@ class AccessibilityTest {
         }
         // A dialog has a root of its own.
         composeRule.onAllNodes(isRoot()).onLast().tryPerformAccessibilityChecks()
+    }
+
+    private companion object {
+        val PAGES = PageColor.entries.map { samplePage(it.name, it.name, isPinned = it == PageColor.AMBER, color = it) }
+        val NOTES = listOf(sampleNote("1", "Doctor", "Ask about tests"), sampleNote("2", "", "Without a title"))
     }
 }

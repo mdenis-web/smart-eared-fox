@@ -19,11 +19,15 @@ import kotlinx.coroutines.flow.map
 class RoomPageRepository @Inject constructor(private val dao: PageDao, private val clock: Clock) : PageRepository {
     override val pages: Flow<List<Page>> = dao.observe().map { pages -> pages.map(PageEntity::toPage) }
 
-    override suspend fun add(title: String, color: PageColor): Page {
+    override suspend fun add(title: String, color: PageColor): Page = newPage(title, color).also {
+        dao.insertLast(it)
+    }.toPage()
+
+    override suspend fun addFirst(title: String, color: PageColor) = dao.insertFirst(newPage(title, color))
+
+    private fun newPage(title: String, color: PageColor): PageEntity {
         val now = clock.millis()
-        val page = PageEntity(newId(), title, color.name, 0, false, now, now, null)
-        dao.insertLast(page)
-        return page.toPage()
+        return PageEntity(newId(), title, color.name, 0, false, now, now, null)
     }
 
     override suspend fun edit(id: String, title: String, color: PageColor) =

@@ -11,7 +11,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 @Composable
 fun FoxTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     // Without the ring keyboard focus is almost invisible.
-    CompositionLocalProvider(LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration) {
+    CompositionLocalProvider(
+        LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
+        LocalPageColors provides if (darkTheme) DarkPageColors else LightPageColors,
+    ) {
         MaterialTheme(colorScheme = if (darkTheme) DarkFoxScheme else LightFoxScheme, content = content)
     }
 }

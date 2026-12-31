@@ -82,6 +82,14 @@ interface PageDao {
     @Insert
     suspend fun insert(page: PageEntity)
 
+    @Query("SELECT COUNT(*) FROM pages")
+    suspend fun count(): Int
+
+    @Transaction
+    suspend fun insertFirst(page: PageEntity) {
+        if (count() == 0) insert(page)
+    }
+
     @Transaction
     suspend fun insertLast(page: PageEntity) = insert(page.copy(position = nextPosition()))
 

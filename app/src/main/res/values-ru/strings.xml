@@ -5,7 +5,19 @@
     <string name="tab_settings">Настройки</string>
     <string name="record">Записать голосом</string>
     <string name="record_not_ready">Запись голосом ещё не готова</string>
-    <string name="pages_not_ready">Здесь будут страницы с заметками</string>
+    <string name="notebook_title">Лисья тетрадь</string>
+    <string name="first_page">Заметки</string>
+    <string name="page_empty">Здесь пока нет заметок</string>
+    <string name="page_pinned">Закреплена</string>
+    <string name="date_today">сегодня, %1$s</string>
+    <string name="date_yesterday">вчера, %1$s</string>
+    <string name="date_other">%1$s, %2$s</string>
+    <plurals name="note_count">
+        <item quantity="one">%d заметка</item>
+        <item quantity="few">%d заметки</item>
+        <item quantity="many">%d заметок</item>
+        <item quantity="other">%d заметки</item>
+    </plurals>
     <string name="settings_appearance">Вид</string>
     <string name="settings_theme">Тема</string>
     <string name="settings_theme_light">Светлая</string>
