@@ -3,6 +3,7 @@ package com.smartearedfox.presentation.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.smartearedfox.domain.model.PageColor
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,6 +17,11 @@ class ContrastTest {
 
     @Test
     fun `dark theme is easy to read`() = check(DarkFoxScheme)
+
+    @Test
+    fun `page tabs are easy to read`() = listOf(LightPageColors, DarkPageColors).forEach { colors ->
+        PageColor.entries.forEach { assertContrast("text on $it", colors.text, colors[it], TEXT) }
+    }
 
     private fun check(scheme: ColorScheme) {
         val backgrounds = mapOf(

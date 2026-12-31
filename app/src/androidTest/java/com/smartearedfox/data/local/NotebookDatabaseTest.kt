@@ -81,6 +81,16 @@ class NotebookDatabaseTest {
     }
 
     @Test
+    fun firstPageIsAddedOnlyToNewNotebook() = runTest {
+        pages.addFirst("Notes", PageColor.ORANGE)
+        pages.addFirst("Notes", PageColor.ORANGE)
+        val page = pages.pages.first().single()
+        trash.deletePage(page.id)
+        pages.addFirst("Notes", PageColor.ORANGE)
+        assertEquals(emptyList<Page>(), pages.pages.first())
+    }
+
+    @Test
     fun pageIsEdited() = runTest {
         val page = page()
         clock.now += Duration.ofHours(1)

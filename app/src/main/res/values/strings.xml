@@ -5,7 +5,17 @@
     <string name="tab_settings">Settings</string>
     <string name="record">Record a voice note</string>
     <string name="record_not_ready">Voice notes are not ready yet</string>
-    <string name="pages_not_ready">Pages with your notes will be here</string>
+    <string name="notebook_title">Fox\'s Notebook</string>
+    <string name="first_page">Notes</string>
+    <string name="page_empty">No notes here yet</string>
+    <string name="page_pinned">Pinned</string>
+    <string name="date_today">today, %1$s</string>
+    <string name="date_yesterday">yesterday, %1$s</string>
+    <string name="date_other">%1$s, %2$s</string>
+    <plurals name="note_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_light">Light</string>

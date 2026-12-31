@@ -1,13 +1,16 @@
 package com.smartearedfox.presentation.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -22,7 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.isLowScreen
@@ -73,19 +76,32 @@ internal fun MainLayout(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val edges = WindowInsets.screenEdges
-    val taken = if (isLow) edges.only(WindowInsetsSides.Start) else WindowInsets()
+    val besideBar = if (isLow) {
+        Modifier.windowInsetsPadding(edges.only(WindowInsetsSides.Start)).padding(start = sideBarThickness())
+    } else {
+        Modifier
+    }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Row {
-            if (isLow) SideFoxBar(selected, onSelect, onMicClick)
+        Box {
             Scaffold(
-                modifier = Modifier.weight(1f).consumeWindowInsets(taken),
+                modifier = besideBar,
                 bottomBar = { if (!isLow) BottomFoxBar(selected, onSelect, onMicClick) },
                 snackbarHost = { SnackbarHost(snackbar) },
-                // Its own background would cut the edge of the side bar.
-                containerColor = Color.Transparent,
                 contentWindowInsets = edges,
-                content = content,
-            )
+            ) { padding -> content(if (isLow) padding.clearOfRing() else padding) }
+            if (isLow) SideFoxBar(selected, onSelect, onMicClick)
         }
     }
+}
+
+/** The ring around the microphone stands out of the side bar over the content. */
+@Composable
+private fun PaddingValues.clearOfRing(): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = calculateStartPadding(direction) + BUMP,
+        top = calculateTopPadding(),
+        end = calculateEndPadding(direction),
+        bottom = calculateBottomPadding(),
+    )
 }

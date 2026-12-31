@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +65,7 @@ private val RING = 44.dp
 private val FILLET = 14.dp
 
 /** How far the ring stands out of the bar. */
-private val BUMP = RING - MIC_DEPTH
+internal val BUMP = RING - MIC_DEPTH
 private val MIC_MARGIN = RING - MIC_SIZE / 2
 
 /** Directions from the center of an arc, in degrees. */
@@ -96,6 +97,10 @@ fun BottomFoxBar(selected: Tab, onSelect: (Tab) -> Unit, onMicClick: () -> Unit,
     }
 }
 
+/** The width of the side bar without the ring and the insets. */
+@Composable
+internal fun sideBarThickness(): Dp = SIDE_THICKNESS * LocalDensity.current.fontScale.coerceIn(1f, MAX_SIDE_SCALE)
+
 /** The same bar at the start side, for a low window. */
 @Composable
 fun SideFoxBar(selected: Tab, onSelect: (Tab) -> Unit, onMicClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -118,10 +123,11 @@ fun SideFoxBar(selected: Tab, onSelect: (Tab) -> Unit, onMicClick: () -> Unit, m
         edge.transform(turn)
         drawEdge(edge, fill, line)
     }
-    val thickness = SIDE_THICKNESS * LocalDensity.current.fontScale.coerceIn(1f, MAX_SIDE_SCALE)
     Column(
         horizontalAlignment = Alignment.End,
-        modifier = modifier.fillMaxHeight().then(background).windowInsetsPadding(insets).width(thickness + BUMP),
+        modifier = modifier.fillMaxHeight().then(
+            background,
+        ).windowInsetsPadding(insets).width(sideBarThickness() + BUMP),
     ) {
         val item = Modifier.weight(1f).padding(end = BUMP).fillMaxWidth()
         TabButton(Tab.PAGES, selected, onSelect, item)
