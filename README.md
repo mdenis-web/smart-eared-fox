@@ -15,7 +15,13 @@ Voice and notes stay on the phone. The app does not ask for network access, and 
 
 ## Build
 
-You need JDK 21 or newer and the Android SDK with platform 37.2.
+You need:
+
+- JDK 21 or newer;
+- the Android SDK with platform 37.2 and NDK 30.0.16248370;
+- [Rust](https://rustup.rs) with `rustup`. Run `rustup toolchain install` in the `speech` folder once.
+
+The first build downloads the speech models, about 35 MB, and checks them by SHA-256.
 
 ```bash
 ./gradlew assembleDebug
@@ -34,3 +40,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md) and
 ## License
 
 [GPL-3.0](LICENSE)
+
+Speech recognition: [TinyASR](https://github.com/dkaraush/tinyasr), Apache-2.0. Its source code is in `speech/tinyasr`.
