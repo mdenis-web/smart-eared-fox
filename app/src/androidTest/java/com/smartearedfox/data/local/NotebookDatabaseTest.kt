@@ -1,0 +1,214 @@
+package com.smartearedfox.data.local
+
+import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.smartearedfox.domain.model.Note
+import com.smartearedfox.domain.model.Page
+import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.domain.model.VoiceDraft
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NotebookDatabaseTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val clock = TestClock()
+    private lateinit var database: NotebookDatabase
+    private lateinit var pages: RoomPageRepository
+    private lateinit var notes: RoomNoteRepository
+    private lateinit var trash: RoomTrashRepository
+    private lateinit var drafts: RoomVoiceDraftRepository
+
+    @Before
+    fun open() {
+        // A real file: the text must be there after the app starts again.
+        database = Room.databaseBuilder(context, NotebookDatabase::class.java, NAME).build()
+        pages = RoomPageRepository(database.pages(), clock)
+        notes = RoomNoteRepository(database.notes(), clock)
+        trash = RoomTrashRepository(database.trash(), clock)
+        drafts = RoomVoiceDraftRepository(database.drafts(), clock)
+    }
+
+    @After
+    fun delete() {
+        database.close()
+        context.deleteDatabase(NAME)
+    }
+
+    private fun reopen() {
+        database.close()
+        open()
+    }
+
+    @Test
+    fun everythingIsThereAfterRestart() = runTest {
+        val page = pages.add("Идеи", PageColor.LILAC)
+        val note = notes.add(page.id, "Лис", "- [ ] молоко\n- [x] хлеб")
+        val draft = VoiceDraft("d", page.id, "купить", "ru", clock.instant())
+        drafts.save(draft)
+        reopen()
+        assertEquals(listOf(page), pages.pages.first())
+        assertEquals(listOf(note), notes.notes(page.id).first())
+        assertEquals(listOf(draft), drafts.drafts.first())
+    }
+
+    @Test
+    fun pagesKeepTheChosenOrderAndPinnedOnesComeFirst() = runTest {
+        val (a, b, c) = listOf("a", "b", "c").map { pages.add(it, PageColor.SAGE) }
+        assertEquals(listOf("a", "b", "c"), titles())
+        pages.reorder(listOf(c.id, a.id))
+        assertEquals(listOf("c", "a", "b"), titles())
+        pages.setPinned(b.id, true)
+        assertEquals(listOf("b", "c", "a"), titles())
+        pages.add("d", PageColor.SAGE)
+        assertEquals(listOf("b", "c", "a", "d"), titles())
+    }
+
+    @Test
+    fun pageIsEdited() = runTest {
+        val page = page()
+        clock.now += Duration.ofHours(1)
+        pages.edit(page.id, "Работа", PageColor.AMBER)
+        val expected = page.copy(title = "Работа", color = PageColor.AMBER, updatedAt = clock.now)
+        assertEquals(listOf(expected), pages.pages.first())
+    }
+
+    @Test
+    fun newNotesComeFirstAlsoWithinOneMillisecond() = runTest {
+        val page = page()
+        listOf("1", "2").forEach { notes.add(page.id, it, "") }
+        clock.now += Duration.ofMinutes(1)
+        notes.add(page.id, "3", "")
+        assertEquals(listOf("3", "2", "1"), notes.notes(page.id).first().map(Note::title))
+    }
+
+    @Test
+    fun editingChangesTheDateButNotTheTranscript() = runTest {
+        val page = page()
+        drafts.save(VoiceDraft("d", null, "э-э молоко", "ru", clock.instant()))
+        val note = checkNotNull(drafts.confirm("d", page.id, "", "Молоко"))
+        clock.now += Duration.ofHours(1)
+        notes.edit(note.id, "Купить", "Молоко и хлеб")
+        val expected = note.copy(title = "Купить", body = "Молоко и хлеб", updatedAt = clock.now)
+        assertEquals(expected, notes.find(note.id))
+        assertEquals("э-э молоко", expected.transcript)
+    }
+
+    @Test
+    fun deletedPageReturnsWithItsNotesExceptThoseDeletedBefore() = runTest {
+        val page = page()
+        val kept = notes.add(page.id, "kept", "")
+        val deleted = notes.add(page.id, "deleted", "")
+        trash.deleteNote(deleted.id)
+        trash.deletePage(page.id)
+        assertEquals(emptyList<Page>(), pages.pages.first())
+        assertEquals(emptyList<Note>(), notes.notes(page.id).first())
+        val inTrash = trash.trash.first()
+        assertEquals(listOf(page.id), inTrash.pages.map { it.item.id })
+        assertEquals(listOf(deleted.id), inTrash.notes.map { it.item.id })
+        reopen()
+        trash.restorePage(page.id)
+        assertEquals(listOf(kept), notes.notes(page.id).first())
+    }
+
+    @Test
+    fun noteReturnsToAnotherPageWhenItsOwnIsDeleted() = runTest {
+        val old = page()
+        val other = page()
+        val note = notes.add(old.id, "note", "text")
+        trash.deleteNote(note.id)
+        trash.deletePage(old.id)
+        trash.restoreNote(note.id, other.id)
+        trash.erase(clock.now + Duration.ofDays(1))
+        assertEquals(listOf(note.copy(pageId = other.id)), notes.notes(other.id).first())
+    }
+
+    @Test
+    fun movedNoteIsOnlyOnTheNewPage() = runTest {
+        val from = page()
+        val to = page()
+        val note = notes.add(from.id, "note", "text")
+        notes.move(note.id, to.id)
+        assertEquals(emptyList<Note>(), notes.notes(from.id).first())
+        assertEquals(listOf(note.id), notes.notes(to.id).first().map(Note::id))
+    }
+
+    @Test
+    fun trashIsErasedOnlyAfterItsTime() = runTest {
+        val page = page()
+        val old = notes.add(page.id, "old", "")
+        val recent = notes.add(page.id, "recent", "")
+        val live = notes.add(page.id, "live", "")
+        trash.deleteNote(old.id)
+        clock.now += Duration.ofDays(20)
+        trash.deleteNote(recent.id)
+        // The second deletion does not prolong the term.
+        trash.deleteNote(old.id)
+        clock.now += Duration.ofDays(11)
+        trash.erase(clock.now - Duration.ofDays(30))
+        assertNull(notes.find(old.id))
+        assertNotNull(notes.find(recent.id))
+        assertEquals(listOf(live), notes.notes(page.id).first())
+    }
+
+    @Test
+    fun failedConfirmationKeepsTheDraft() = runTest {
+        val draft = VoiceDraft("d", "erased page", "важный текст", "ru", clock.instant())
+        drafts.save(draft)
+        val error = runCatching { drafts.confirm("d", "erased page", "", "важный текст") }.exceptionOrNull()
+        assertThrows(SQLiteConstraintException::class.java) { throw checkNotNull(error) }
+        assertEquals(listOf(draft), drafts.drafts.first())
+    }
+
+    @Test
+    fun confirmedDraftDisappears() = runTest {
+        val page = page()
+        drafts.save(VoiceDraft("d", page.id, "мол", "ru", clock.instant()))
+        drafts.save(VoiceDraft("d", page.id, "молоко", "ru", clock.instant()))
+        val note = drafts.confirm("d", page.id, "", "Молоко")
+        assertEquals("молоко", note?.transcript)
+        assertEquals(emptyList<VoiceDraft>(), drafts.drafts.first())
+        assertNull(drafts.confirm("d", page.id, "", "Молоко"))
+        assertEquals(listOf(note), notes.notes(page.id).first())
+    }
+
+    @Test
+    fun unknownColorBecomesTheDefault() = runTest {
+        database.pages().insert(PageEntity("p", "From the future", "TEAL", 0, false, 0, 0, null))
+        assertEquals(PageColor.ORANGE, pages.pages.first().single().color)
+    }
+
+    private suspend fun page() = pages.add("page", PageColor.SAND)
+
+    private suspend fun titles() = pages.pages.first().map(Page::title)
+
+    private class TestClock : Clock() {
+        var now: Instant = Instant.parse("2027-01-01T00:00:00Z")
+
+        override fun instant() = now
+
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+
+        override fun withZone(zone: ZoneId): Clock = this
+    }
+
+    private companion object {
+        const val NAME = "test.db"
+    }
+}
