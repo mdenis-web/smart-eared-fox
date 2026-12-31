@@ -32,6 +32,9 @@ interface NoteRepository {
 
     /** Does not change the transcript. */
     suspend fun edit(id: String, title: String, body: String)
+
+    /** Marks the checkbox at [offset] of the body. Does nothing if it is not there any more. */
+    suspend fun check(id: String, offset: Int, isChecked: Boolean)
     suspend fun move(id: String, toPageId: String)
 }
 

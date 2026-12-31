@@ -1,5 +1,6 @@
 package com.smartearedfox.presentation.pages
 
+import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 
 /** What can be done with the open page and with the notebook. */
@@ -10,5 +11,7 @@ internal class PagesActions(
     val onPin: (Page) -> Unit = {},
     val onMove: (Page, Move) -> Unit = { _, _ -> },
     val onDelete: (Page) -> Unit = {},
+    /** Gets the note, the place of the checkbox in its text and the new state. */
+    val onCheck: (Note, Int, Boolean) -> Unit = { _, _, _ -> },
     val onRenameNotebook: () -> Unit = {},
 )

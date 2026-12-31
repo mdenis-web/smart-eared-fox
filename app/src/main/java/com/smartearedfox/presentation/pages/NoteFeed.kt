@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
+import com.smartearedfox.presentation.markdown.MarkdownText
 import com.smartearedfox.presentation.theme.tabColor
 import java.time.LocalDate
 
@@ -47,6 +48,7 @@ private val LINE = 3.dp
 internal fun NoteFeed(
     page: Page,
     notes: List<Note>,
+    onCheck: (Note, Int, Boolean) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     menu: @Composable () -> Unit = {},
@@ -65,7 +67,7 @@ internal fun NoteFeed(
         if (notes.isEmpty()) {
             item(key = "empty") { EmptyPage() }
         }
-        items(notes, key = Note::id) { note -> NoteItem(note, page, today) }
+        items(notes, key = Note::id) { note -> NoteItem(note, page, today, onCheck) }
     }
 }
 
@@ -111,7 +113,7 @@ private fun EmptyPage() {
 }
 
 @Composable
-private fun NoteItem(note: Note, page: Page, today: LocalDate) {
+private fun NoteItem(note: Note, page: Page, today: LocalDate, onCheck: (Note, Int, Boolean) -> Unit) {
     val line = tabColor(page.color)
     Column(
         Modifier
@@ -133,6 +135,6 @@ private fun NoteItem(note: Note, page: Page, today: LocalDate) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        if (note.body.isNotBlank()) Text(note.body, style = MaterialTheme.typography.bodyLarge)
+        MarkdownText(note.body, onCheck = { offset, isChecked -> onCheck(note, offset, isChecked) })
     }
 }

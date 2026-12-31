@@ -101,6 +101,13 @@ class AccessibilityTest {
 
     private companion object {
         val PAGES = PageColor.entries.map { samplePage(it.name, it.name, isPinned = it == PageColor.AMBER, color = it) }
-        val NOTES = listOf(sampleNote("1", "Doctor", "Ask about tests"), sampleNote("2", "", "Without a title"))
+        val NOTES = listOf(
+            sampleNote(
+                "1",
+                "Doctor",
+                "## Ask\n\n- [ ] tests\n- [x] vitamins\n\n> quote\n\n[site](https://a.b) and `code`",
+            ),
+            sampleNote("2", "", "Without a title"),
+        )
     }
 }
