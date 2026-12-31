@@ -140,7 +140,7 @@ Add a new screen or dialog to `AccessibilityTest`, and new colors to `ContrastTe
 ## Checks before a commit
 
 ```bash
-./gradlew detekt ktlintCheck lintDebug testDebugUnitTest assembleDebug
+./gradlew detekt ktlintCheck lintDebug testDebugUnitTest checkNoNetwork assembleDebug
 ```
 
 Every fixed bug gets a test that fails without the fix, if it is possible. A phrase that was parsed wrongly is added to the parser tests.
