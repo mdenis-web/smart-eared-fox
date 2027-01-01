@@ -16,8 +16,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.data.appearance.withAppLanguage
 import com.smartearedfox.domain.model.AppTheme
 import com.smartearedfox.domain.repository.AppearanceRepository
+import com.smartearedfox.domain.repository.TermsRepository
 import com.smartearedfox.presentation.components.isLargeScreen
 import com.smartearedfox.presentation.main.MainScreen
+import com.smartearedfox.presentation.report.CrashOffer
+import com.smartearedfox.presentation.start.StartScreen
 import com.smartearedfox.presentation.theme.FoxTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -26,6 +29,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var appearance: AppearanceRepository
+
+    @Inject
+    lateinit var terms: TermsRepository
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
@@ -42,7 +48,15 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(isDark) { showSystemBars(isDark) }
             val isUpright by appearance.isUpright.collectAsStateWithLifecycle()
             LaunchedEffect(isUpright) { setRotation(isUpright) }
-            FoxTheme(isDark) { MainScreen() }
+            val isAccepted by terms.isAccepted.collectAsStateWithLifecycle()
+            FoxTheme(isDark) {
+                if (isAccepted) {
+                    MainScreen()
+                    CrashOffer()
+                } else {
+                    StartScreen(terms::accept)
+                }
+            }
         }
     }
 

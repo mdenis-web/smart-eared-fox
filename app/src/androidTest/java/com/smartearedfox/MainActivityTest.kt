@@ -36,6 +36,7 @@ class MainActivityTest {
     fun startUpright() {
         assumeFalse(instrumentation.targetContext.resources.configuration.isLargeScreen())
         turn(UiAutomation.ROTATION_FREEZE_0, Configuration.ORIENTATION_PORTRAIT)
+        passFirstStart()
         composeRule.onNodeWithText(composeRule.activity.getString(R.string.tab_settings)).performClick()
     }
 
@@ -64,6 +65,14 @@ class MainActivityTest {
         upright().performClick()
         // While the rotation is frozen, the system remembers the upright position, so the phone is turned again.
         turn(UiAutomation.ROTATION_FREEZE_90, Configuration.ORIENTATION_LANDSCAPE)
+    }
+
+    /** Nothing but the first screen is there until the documents are accepted. */
+    private fun passFirstStart() {
+        if (composeRule.activity.terms.isAccepted.value) return
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.tab_settings)).assertDoesNotExist()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.start_accept)).performClick()
+        composeRule.waitForIdle()
     }
 
     private fun turn(rotation: Int, orientation: Int) {

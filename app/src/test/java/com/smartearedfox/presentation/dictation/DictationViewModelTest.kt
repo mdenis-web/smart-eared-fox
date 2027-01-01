@@ -1,6 +1,7 @@
 package com.smartearedfox.presentation.dictation
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.lifecycle.viewModelScope
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
@@ -22,9 +23,11 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -59,8 +62,12 @@ class DictationViewModelTest {
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
+    /** The background threads must be done with the main one before it is gone. */
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        runBlocking { viewModel.viewModelScope.coroutineContext.job.cancelAndJoin() }
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `words are in the draft while the user speaks`() = test {

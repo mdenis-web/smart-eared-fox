@@ -1,0 +1,10 @@
+{
+  "uniqueId": "espnet/yodas3",
+  "artifactVersion": "",
+  "name": "YODAS v3, training data of the models",
+  "description": "Recordings the models were trained on",
+  "website": "https://huggingface.co/datasets/espnet/yodas3",
+  "licenses": [
+    "yodas"
+  ]
+}

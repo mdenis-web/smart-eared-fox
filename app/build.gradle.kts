@@ -3,6 +3,8 @@ import com.android.build.api.artifact.SingleArtifact
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.aboutlibraries)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
@@ -44,6 +46,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    sourceSets {
+        // The app shows the same documents as the site, without the internet.
+        named("main") { assets.directories += "$rootDir/docs/legal" }
+    }
+
     androidResources {
         generateLocaleConfig = true
     }
@@ -59,6 +66,11 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+aboutLibraries {
+    // The engine and its models are not Gradle dependencies.
+    collect { configPath = file("../config/licenses") }
 }
 
 room {
@@ -115,6 +127,7 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.jetbrains.markdown)
+    implementation(libs.aboutlibraries.core)
     implementation(libs.timber)
 
     testImplementation(libs.junit)

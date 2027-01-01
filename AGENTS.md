@@ -66,7 +66,7 @@ Pushing to this repository and publishing releases follow their own rules above.
 
 - Voice and notes never leave the device unless the user shares or exports them.
 - The app does not request the `INTERNET` permission. A library that adds it to the merged manifest is not accepted. Changing this needs a decision of the owner.
-- No analytics, ads or crash services.
+- No analytics, ads or crash services. Records of crashes stay on the phone and have no error messages, because these may contain the text of notes.
 - Sound is not saved: it stays in memory only while speech is being recognized.
 - The text of notes, transcripts and page names never goes to logs or error reports.
 - Android cloud backup is off for notes. Direct transfer to a new phone stays on. `backup_rules.xml` and `data_extraction_rules.xml` always change together.
@@ -119,6 +119,7 @@ When a document needs a change:
 
 - edit the English and Russian versions together, in the same pull request as the code; the Russian text is the original, the English one is its translation;
 - update the effective date in both;
+- raise `TERMS_VERSION` when the change is significant: the app then asks to accept the documents again;
 - say in the pull request what changed, so that the owner can review the wording.
 
 ## Export format

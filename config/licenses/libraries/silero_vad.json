@@ -1,0 +1,10 @@
+{
+  "uniqueId": "snakers4/silero-vad",
+  "artifactVersion": "",
+  "name": "Silero VAD",
+  "description": "Finds speech in sound",
+  "website": "https://github.com/snakers4/silero-vad",
+  "licenses": [
+    "silero_mit"
+  ]
+}

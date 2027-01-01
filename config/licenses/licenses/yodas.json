@@ -1,0 +1,6 @@
+{
+  "hash": "yodas",
+  "name": "CC BY 3.0",
+  "url": "https://creativecommons.org/licenses/by/3.0/",
+  "content": "The speech models were trained primarily on YODAS v3 (ESPnet), a corpus of YouTube audio under Creative Commons licenses. The sources are listed on the page of the dataset: https://huggingface.co/datasets/espnet/yodas3\n\nLicense: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/"
+}

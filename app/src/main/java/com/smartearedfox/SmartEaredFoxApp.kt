@@ -2,6 +2,7 @@ package com.smartearedfox
 
 import android.app.Application
 import com.smartearedfox.data.appearance.AppearanceStore
+import com.smartearedfox.data.crashlog.saveCrashes
 import com.smartearedfox.domain.usecase.EraseOldTrash
 import com.smartearedfox.speech.SpeechRecognizer
 import dagger.hilt.android.HiltAndroidApp
@@ -25,6 +26,7 @@ class SmartEaredFoxApp : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
+        saveCrashes(this)
         super.onCreate()
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         appearance.applyThemeToLaunchWindow()

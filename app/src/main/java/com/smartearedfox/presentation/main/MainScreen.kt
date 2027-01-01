@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.Page
+import com.smartearedfox.presentation.about.AboutScreen
 import com.smartearedfox.presentation.backup.BackupReminder
 import com.smartearedfox.presentation.backup.BackupState
 import com.smartearedfox.presentation.backup.rememberBackup
@@ -52,6 +53,9 @@ import com.smartearedfox.presentation.pages.PagesViewModel
 import com.smartearedfox.presentation.settings.SettingsScreen
 import com.smartearedfox.presentation.trash.TrashScreen
 
+/** What the settings open over the tabs. */
+private enum class Over { TRASH, ABOUT }
+
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
@@ -61,7 +65,7 @@ fun MainScreen(
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.PAGES) }
     val messages = rememberMessages()
-    var isTrashOpen by rememberSaveable { mutableStateOf(false) }
+    var over by rememberSaveable { mutableStateOf<Over?>(null) }
     var isMicrophoneDenied by rememberSaveable { mutableStateOf(false) }
     val screens = rememberSaveableStateHolder()
     val pageState by pages.state.collectAsStateWithLifecycle()
@@ -71,10 +75,7 @@ fun MainScreen(
         onAllowed = { dictation.onRecord(note?.pageId ?: pageState?.selected?.id, isForNote = note != null) },
         onDenied = { isMicrophoneDenied = true },
     )
-    val showPage = { pageId: String ->
-        tab = Tab.PAGES
-        pages.onPageSelect(pageId)
-    }
+    val showPage = { pageId: String -> pages.onPageSelect(pageId).also { tab = Tab.PAGES } }
     val backup = rememberBackup(messages)
     val importFile = rememberImport(messages, onAdded = showPage)
     DictationMessages(
@@ -90,9 +91,8 @@ fun MainScreen(
     }
     step?.let { DictationScreen(it, dictation, modifier) }
         ?: note?.let { OpenedNoteScreen(it, editor, messages, record, modifier) }
-        ?: if (isTrashOpen) {
-            TrashScreen(onClose = { isTrashOpen = false }, modifier)
-        } else {
+        ?: over?.let { OverScreen(it, onClose = { over = null }, modifier) }
+        ?: run {
             BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
             MainLayout(
                 selected = tab,
@@ -114,11 +114,19 @@ fun MainScreen(
                             notice = { Notices(dictation, backup) },
                         )
 
-                        Tab.SETTINGS -> SettingsScreen(importFile, { isTrashOpen = true }, backup, padding)
+                        Tab.SETTINGS -> SettingsScreen(importFile, {
+                            over = Over.TRASH
+                        }, { over = Over.ABOUT }, backup, padding)
                     }
                 }
             }
         }
+}
+
+@Composable
+private fun OverScreen(over: Over, onClose: () -> Unit, modifier: Modifier = Modifier) = when (over) {
+    Over.TRASH -> TrashScreen(onClose, modifier)
+    Over.ABOUT -> AboutScreen(onClose, modifier)
 }
 
 @Composable

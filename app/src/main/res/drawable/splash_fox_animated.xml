@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ends with the same picture it starts with: without animations the fox is simply still. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/splash_fox">
+    <target android:name="inner_waves">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:propertyName="strokeAlpha"
+                android:repeatCount="1"
+                android:repeatMode="reverse"
+                android:valueFrom="1"
+                android:valueTo="0.3" />
+        </aapt:attr>
+    </target>
+    <target android:name="outer_waves">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:propertyName="strokeAlpha"
+                android:repeatCount="1"
+                android:repeatMode="reverse"
+                android:startOffset="150"
+                android:valueFrom="1"
+                android:valueTo="0.3" />
+        </aapt:attr>
+    </target>
+    <target android:name="winking_eye">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="120"
+                android:propertyName="scaleY"
+                android:repeatCount="1"
+                android:repeatMode="reverse"
+                android:startOffset="250"
+                android:valueFrom="1"
+                android:valueTo="0.12" />
+        </aapt:attr>
+    </target>
+</animated-vector>
