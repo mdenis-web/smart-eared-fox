@@ -90,6 +90,7 @@ Pushing to this repository and publishing releases follow their own rules above.
 
 - The rest of the app knows only the `SpeechRecognizer` and `NoteParser` interfaces, not the engine behind them.
 - TinyASR is pinned to an exact commit, and model files are checked by SHA-256. Raise them in a separate pull request that shows the error rate before and after on the test recordings.
+- `sh scripts/check-accuracy.sh` measures the error rate on open recordings. CI runs it when the engine changes and fails over the limit.
 - A language is described by its `LanguagePack`: codes, model, parser rules, filler words. Do not write words of a language or checks such as `if (lang == "ru")` in the code.
 - The interface language and the speech language are separate settings.
 
