@@ -21,6 +21,11 @@ import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.RestoredCount
 import com.smartearedfox.domain.model.Trash
 import com.smartearedfox.domain.model.VoiceSettings
+import com.smartearedfox.presentation.about.AboutActions
+import com.smartearedfox.presentation.about.AboutContent
+import com.smartearedfox.presentation.about.Document
+import com.smartearedfox.presentation.about.DocumentScreen
+import com.smartearedfox.presentation.about.LicensesScreen
 import com.smartearedfox.presentation.backup.BackupReminder
 import com.smartearedfox.presentation.backup.BackupState
 import com.smartearedfox.presentation.backup.RestoreDialog
@@ -46,9 +51,13 @@ import com.smartearedfox.presentation.pages.PagesContent
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.sampleNote
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.samplePage
 import com.smartearedfox.presentation.pages.PagesState
+import com.smartearedfox.presentation.report.ConsentDialog
+import com.smartearedfox.presentation.report.CrashDialog
+import com.smartearedfox.presentation.report.LetterTextDialog
 import com.smartearedfox.presentation.settings.AppearanceState
 import com.smartearedfox.presentation.settings.SettingsActions
 import com.smartearedfox.presentation.settings.SettingsContent
+import com.smartearedfox.presentation.start.StartContent
 import com.smartearedfox.presentation.theme.FoxTheme
 import com.smartearedfox.presentation.trash.TrashContent
 import com.smartearedfox.presentation.trash.TrashState
@@ -159,6 +168,51 @@ class AccessibilityTest {
 
     @Composable
     private fun Restore() = RestoreDialog(RestoredCount(added = 5, updated = 1), {}, {})
+
+    @Test
+    fun aboutLight() = check(isDark = false) { AboutContent(AboutActions(), {}) }
+
+    @Test
+    fun aboutDarkWithLargeText() = check(isDark = true, fontScale = 2f) { AboutContent(AboutActions(), {}) }
+
+    @Test
+    fun documentLight() = check(isDark = false) { DocumentScreen(Document.PRIVACY, {}, {}) }
+
+    @Test
+    fun documentDarkWithLargeText() = check(isDark = true, fontScale = 2f) { DocumentScreen(Document.PRIVACY, {}, {}) }
+
+    @Test
+    fun licensesLight() = check(isDark = false) { LicensesScreen({}) }
+
+    @Test
+    fun licensesDarkWithLargeText() = check(isDark = true, fontScale = 2f) { LicensesScreen({}) }
+
+    @Test
+    fun crashLight() = check(isDark = false) { CrashDialog({}, {}) }
+
+    @Test
+    fun crashDarkWithLargeText() = check(isDark = true, fontScale = 2f) { CrashDialog({}, {}) }
+
+    @Test
+    fun consentLight() = check(isDark = false) { ConsentDialog({}, {}, {}) }
+
+    @Test
+    fun consentDarkWithLargeText() = check(isDark = true, fontScale = 2f) { ConsentDialog({}, {}, {}) }
+
+    @Test
+    fun letterTextLight() = check(isDark = false) { LetterTextDialog("App: 1", {}, {}) }
+
+    @Test
+    fun letterTextDarkWithLargeText() = check(isDark = true, fontScale = 2f) { LetterTextDialog("App: 1", {}, {}) }
+
+    @Test
+    fun startLight() = check(isDark = false) { StartContent({}, {}, isLow = false) }
+
+    @Test
+    fun startDarkWithLargeText() = check(isDark = true, fontScale = 2f) { StartContent({}, {}, isLow = false) }
+
+    @Test
+    fun startInLowWindow() = check(isDark = false) { StartContent({}, {}, isLow = true) }
 
     @Test
     fun importLight() = check(isDark = false) { Import() }

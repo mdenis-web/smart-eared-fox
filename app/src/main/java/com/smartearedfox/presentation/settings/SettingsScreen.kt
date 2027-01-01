@@ -67,6 +67,7 @@ private val AppLanguage.title: Int
 internal fun SettingsScreen(
     onImportClick: () -> Unit,
     onTrashClick: () -> Unit,
+    onAboutClick: () -> Unit,
     backup: BackupState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -90,6 +91,7 @@ internal fun SettingsScreen(
         onUprightChange = viewModel::onUprightChange,
         onImportClick = onImportClick,
         onTrashClick = onTrashClick,
+        onAboutClick = onAboutClick,
     )
     SettingsContent(
         voice = voice,
@@ -138,6 +140,7 @@ internal class SettingsActions(
     val onUprightChange: (Boolean) -> Unit = {},
     val onImportClick: () -> Unit = {},
     val onTrashClick: () -> Unit = {},
+    val onAboutClick: () -> Unit = {},
 )
 
 @Composable
@@ -193,6 +196,8 @@ internal fun SettingsContent(
             text = pluralStringResource(R.plurals.trash_kept, TRASH_DAYS, TRASH_DAYS),
             onClick = actions.onTrashClick,
         )
+        SectionTitle(R.string.settings_app)
+        SettingRow(stringResource(R.string.about), stringResource(R.string.about_text), actions.onAboutClick)
     }
 }
 
