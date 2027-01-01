@@ -69,7 +69,7 @@ F(jlong, start)(JNIEnv *e, jobject o, jlong m, jstring lang, jboolean low, jbyte
         fail(e, err);
         return 0;
     }
-    /* As a description, the weakest kind: stronger hints make the engine invent words. Too many are cut. */
+    /* As a description, the weakest kind: stronger hints make the engine invent words. Too long ones are skipped. */
     char text[2048];
     jsize n = (*e)->GetArrayLength(e, hints);
     if (n > 0 && n < (jsize)sizeof text) {

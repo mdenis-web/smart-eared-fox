@@ -19,6 +19,13 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.Trash
 import com.smartearedfox.presentation.components.ChoiceDialog
+import com.smartearedfox.presentation.dictation.CheckingActions
+import com.smartearedfox.presentation.dictation.CheckingScreen
+import com.smartearedfox.presentation.dictation.DictationScreensTest
+import com.smartearedfox.presentation.dictation.DictationScreensTest.Companion.sampleDraft
+import com.smartearedfox.presentation.dictation.ListeningScreen
+import com.smartearedfox.presentation.dictation.MicrophoneDenied
+import com.smartearedfox.presentation.dictation.WaitingDraft
 import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.OpenedNote
 import com.smartearedfox.presentation.main.MainLayout
@@ -36,6 +43,7 @@ import com.smartearedfox.presentation.settings.SettingsContent
 import com.smartearedfox.presentation.theme.FoxTheme
 import com.smartearedfox.presentation.trash.TrashContent
 import com.smartearedfox.presentation.trash.TrashState
+import com.smartearedfox.speech.SpeechState
 import java.time.Instant
 import org.junit.Rule
 import org.junit.Test
@@ -96,6 +104,38 @@ class AccessibilityTest {
 
     @Composable
     private fun NoteActions() = Surface { NoteMenuContent(NOTES[0], NoteMenuActions(onMove = {})) }
+
+    @Test
+    fun listeningLight() = check(isDark = false) { Listening(isLow = false) }
+
+    @Test
+    fun listeningDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Listening(isLow = false) }
+
+    @Test
+    fun listeningDarkInLowWindow() = check(isDark = true) { Listening(isLow = true) }
+
+    @Composable
+    private fun Listening(isLow: Boolean) =
+        ListeningScreen(SpeechState(ready = "Buy milk", open = "and", seconds = 555), "Ideas", {}, {}, isLow = isLow)
+
+    @Test
+    fun checkingLight() = check(isDark = false) { Checking() }
+
+    @Test
+    fun checkingDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Checking() }
+
+    @Composable
+    private fun Checking() =
+        CheckingScreen(remember { sampleDraft() }, DictationScreensTest.PAGES, CheckingActions(), isLow = false)
+
+    @Test
+    fun deniedMicrophoneLight() = check(isDark = false) { MicrophoneDenied({}, {}) }
+
+    @Test
+    fun waitingDraftLight() = check(isDark = false) { Surface { WaitingDraft({}) } }
+
+    @Test
+    fun waitingDraftDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Surface { WaitingDraft({}) } }
 
     @Test
     fun trashLight() = check(isDark = false) { DeletedItems() }

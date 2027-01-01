@@ -1,7 +1,10 @@
 package com.smartearedfox.speech
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 
@@ -18,7 +21,9 @@ internal interface Sound : AutoCloseable {
     fun read(): FloatArray?
 }
 
-internal object PhoneMicrophone : Microphone {
+internal class PhoneMicrophone(context: Context) : Microphone {
+    private val audio = context.getSystemService(AudioManager::class.java)
+
     // The app asks for the permission before it opens the microphone.
     @SuppressLint("MissingPermission")
     override fun open(): Sound? {
@@ -28,13 +33,18 @@ internal object PhoneMicrophone : Microphone {
         val size = maxOf(AudioRecord.getMinBufferSize(SAMPLE_RATE, channel, format), SAMPLE_RATE * Short.SIZE_BYTES)
         val record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE, channel, format, size)
         if (record.state == AudioRecord.STATE_INITIALIZED) record.startRecording()
-        if (record.recordingState == AudioRecord.RECORDSTATE_RECORDING) return PhoneSound(record)
+        if (record.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+            // Music stops, and notifications make no sound, so the microphone hears only the voice.
+            val silence = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE).build()
+            audio.requestAudioFocus(silence)
+            return PhoneSound(record, onClose = { audio.abandonAudioFocusRequest(silence) })
+        }
         record.release()
         return null
     }
 }
 
-private class PhoneSound(private val record: AudioRecord) : Sound {
+private class PhoneSound(private val record: AudioRecord, private val onClose: () -> Unit) : Sound {
     private val block = ShortArray(SAMPLE_RATE / BLOCKS_PER_SECOND)
 
     override fun read(): FloatArray? {
@@ -47,5 +57,6 @@ private class PhoneSound(private val record: AudioRecord) : Sound {
     override fun close() {
         record.stop()
         record.release()
+        onClose()
     }
 }

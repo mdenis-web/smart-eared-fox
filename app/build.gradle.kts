@@ -125,5 +125,11 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.room.testing)
+    constraints {
+        implementation(libs.kotlinx.serialization.core) {
+            because("Lifecycle brings an older one, and the tests of migrations do not work with it")
+        }
+    }
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

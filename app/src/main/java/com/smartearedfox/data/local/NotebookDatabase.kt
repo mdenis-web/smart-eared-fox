@@ -1,5 +1,7 @@
 package com.smartearedfox.data.local
 
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -14,7 +16,12 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** A change of the tables needs a new version, a migration and a test for it. Never use destructive migrations. */
-@Database(entities = [PageEntity::class, NoteEntity::class, VoiceDraftEntity::class], version = 1)
+@Database(
+    entities = [PageEntity::class, NoteEntity::class, VoiceDraftEntity::class],
+    version = 2,
+    // Version 2: what the user has written over the dictated text.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class NotebookDatabase : RoomDatabase() {
     abstract fun pages(): PageDao
     abstract fun notes(): NoteDao
@@ -66,6 +73,8 @@ data class VoiceDraftEntity(
     val text: String,
     val speechLang: String,
     val startedAtMs: Long,
+    @ColumnInfo(defaultValue = "") val title: String,
+    val body: String?,
 )
 
 @Dao
