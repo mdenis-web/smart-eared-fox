@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 /** Keep one for the whole app: the model takes about 80 MB of memory. */
 class TinyAsrRecognizer(context: Context) : SpeechRecognizer {
     private val engine: Engine = TinyAsr(context.applicationContext)
+    private val microphone = PhoneMicrophone(context.applicationContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val engineThread = Executors.newSingleThreadExecutor { Thread(it, "speech") }.asCoroutineDispatcher()
 
@@ -25,5 +26,5 @@ class TinyAsrRecognizer(context: Context) : SpeechRecognizer {
     }
 
     override fun listen(request: SpeechRequest): SpeechSession =
-        LiveSession(request, PhoneMicrophone, engine, scope, Dispatchers.IO, engineThread)
+        LiveSession(request, microphone, engine, scope, Dispatchers.IO, engineThread)
 }

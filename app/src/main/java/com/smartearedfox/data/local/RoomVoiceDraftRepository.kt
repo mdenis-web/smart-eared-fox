@@ -12,11 +12,22 @@ import kotlinx.coroutines.flow.map
 class RoomVoiceDraftRepository @Inject constructor(private val dao: VoiceDraftDao, private val clock: Clock) :
     VoiceDraftRepository {
     override val drafts: Flow<List<VoiceDraft>> = dao.observe().map { drafts ->
-        drafts.map { VoiceDraft(it.id, it.pageId, it.text, it.speechLang, Instant.ofEpochMilli(it.startedAtMs)) }
+        drafts.map {
+            val startedAt = Instant.ofEpochMilli(it.startedAtMs)
+            VoiceDraft(it.id, it.pageId, it.text, it.speechLang, startedAt, it.title, it.body)
+        }
     }
 
     override suspend fun save(draft: VoiceDraft) = dao.save(
-        VoiceDraftEntity(draft.id, draft.pageId, draft.text, draft.speechLang, draft.startedAt.toEpochMilli()),
+        VoiceDraftEntity(
+            id = draft.id,
+            pageId = draft.pageId,
+            text = draft.text,
+            speechLang = draft.speechLang,
+            startedAtMs = draft.startedAt.toEpochMilli(),
+            title = draft.title,
+            body = draft.body,
+        ),
     )
 
     override suspend fun confirm(draftId: String, pageId: String, title: String, body: String): Note? {

@@ -31,9 +31,13 @@ data class Note(
 data class VoiceDraft(
     val id: String,
     val pageId: String?,
+    /** What was recognized, without cleaning. */
     val text: String,
     val speechLang: String,
     val startedAt: Instant,
+    val title: String = "",
+    /** The text of the future note as the user sees it, or null if nobody has seen it yet. */
+    val body: String? = null,
 )
 
 /** Deleted pages come with all their notes. [notes] are those deleted one by one. */

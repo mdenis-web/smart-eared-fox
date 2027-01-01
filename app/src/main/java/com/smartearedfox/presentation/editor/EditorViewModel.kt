@@ -8,16 +8,13 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.repository.NoteRepository
 import com.smartearedfox.domain.repository.TrashRepository
+import com.smartearedfox.presentation.components.Writer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 private const val KEY_PAGE = "page"
 private const val KEY_PAGE_TITLE = "pageTitle"
@@ -46,7 +43,7 @@ class EditorViewModel @Inject constructor(
     private val notes: NoteRepository,
     private val trash: TrashRepository,
 ) : ViewModel() {
-    private val mutex = Mutex()
+    private val write = Writer(viewModelScope)
     private val mutableOpened = MutableStateFlow<OpenedNote?>(null)
 
     /** Null when the editor is closed. */
@@ -63,7 +60,7 @@ class EditorViewModel @Inject constructor(
 
     private fun open(pageId: String, pageTitle: String, noteId: String?) {
         viewModelScope.launch {
-            val note = noteId?.let { mutex.withLock { notes.find(it) } }
+            val note = noteId?.let { write.after { notes.find(it) } }
             state[KEY_PAGE] = pageId
             state[KEY_PAGE_TITLE] = pageTitle
             state[KEY_NOTE] = note?.id
@@ -94,11 +91,6 @@ class EditorViewModel @Inject constructor(
     }
 
     fun onRestore(noteId: String, pageId: String) = write { trash.restoreNote(noteId, pageId) }
-
-    /** One after another, and to the end even if the screen is closed. */
-    private fun write(action: suspend () -> Unit) {
-        viewModelScope.launch { withContext(NonCancellable) { mutex.withLock { action() } } }
-    }
 
     /** Empty text is not saved, so the last one can be returned from the trash. */
     private suspend fun save(note: OpenedNote, text: NoteText) {

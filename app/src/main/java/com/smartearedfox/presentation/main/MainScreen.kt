@@ -29,55 +29,109 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
+import com.smartearedfox.domain.model.Page
+import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.components.rememberMessages
 import com.smartearedfox.presentation.components.screenEdges
+import com.smartearedfox.presentation.dictation.DictationMessages
+import com.smartearedfox.presentation.dictation.DictationScreen
+import com.smartearedfox.presentation.dictation.DictationViewModel
+import com.smartearedfox.presentation.dictation.MicrophoneDenied
+import com.smartearedfox.presentation.dictation.WaitingDraft
+import com.smartearedfox.presentation.dictation.rememberRecordClick
 import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.EditorViewModel
+import com.smartearedfox.presentation.editor.OpenedNote
 import com.smartearedfox.presentation.pages.PagesScreen
+import com.smartearedfox.presentation.pages.PagesViewModel
 import com.smartearedfox.presentation.settings.SettingsScreen
 import com.smartearedfox.presentation.trash.TrashScreen
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier, editor: EditorViewModel = hiltViewModel()) {
+fun MainScreen(
+    modifier: Modifier = Modifier,
+    editor: EditorViewModel = hiltViewModel(),
+    dictation: DictationViewModel = hiltViewModel(),
+    pages: PagesViewModel = hiltViewModel(),
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.PAGES) }
     val messages = rememberMessages()
-    val notReady = stringResource(R.string.record_not_ready)
+    var isTrashOpen by rememberSaveable { mutableStateOf(false) }
+    var isMicrophoneDenied by rememberSaveable { mutableStateOf(false) }
+    val screens = rememberSaveableStateHolder()
+    val pageState by pages.state.collectAsStateWithLifecycle()
+    val step by dictation.step.collectAsStateWithLifecycle()
+    val note by editor.opened.collectAsStateWithLifecycle()
+    val record = rememberRecordClick(
+        onAllowed = { dictation.onRecord(pageState?.selected?.id) },
+        onDenied = { isMicrophoneDenied = true },
+    )
+    val onSaved = { pageId: String ->
+        tab = Tab.PAGES
+        pages.onPageSelect(pageId)
+    }
+    DictationMessages(dictation, messages, onRetry = record, onSaved = onSaved)
+    step?.let { DictationScreen(it, dictation, modifier) }
+        ?: note?.let { OpenedNoteScreen(it, editor, messages, modifier) }
+        ?: if (isTrashOpen) {
+            TrashScreen(onClose = { isTrashOpen = false }, modifier)
+        } else {
+            if (isMicrophoneDenied) Denied(pageState?.selected, editor, onClose = { isMicrophoneDenied = false })
+            BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
+            MainLayout(tab, {
+                tab = it
+            }, onMicClick = record, modifier = modifier, snackbar = messages.host) { padding ->
+                // Every tab keeps its place in the list.
+                screens.SaveableStateProvider(tab.name) {
+                    when (tab) {
+                        Tab.PAGES -> PagesScreen(
+                            contentPadding = padding,
+                            messages = messages,
+                            onNoteAdd = editor::onNew,
+                            onNoteOpen = editor::onOpen,
+                            viewModel = pages,
+                            notice = { WaitingDraft(dictation) },
+                        )
+
+                        Tab.SETTINGS -> SettingsScreen(onTrashClick = { isTrashOpen = true }, padding)
+                    }
+                }
+            }
+        }
+}
+
+@Composable
+private fun OpenedNoteScreen(
+    note: OpenedNote,
+    editor: EditorViewModel,
+    messages: Messages,
+    modifier: Modifier = Modifier,
+) {
     val noteDeleted = stringResource(R.string.empty_note_deleted)
     val undo = stringResource(R.string.undo)
-    var isTrashOpen by rememberSaveable { mutableStateOf(false) }
-    val screens = rememberSaveableStateHolder()
-    val note by editor.opened.collectAsStateWithLifecycle()
-    note?.let { opened ->
-        val onClose = {
-            editor.onClose { id ->
-                messages.show(noteDeleted, undo, onAction = { editor.onRestore(id, opened.pageId) })
-            }
-        }
-        EditorScreen(opened, editor::onSave, onClose, modifier)
-        return
-    }
-    if (isTrashOpen) {
-        TrashScreen(onClose = { isTrashOpen = false }, modifier)
-        return
-    }
-    BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
-    MainLayout(
-        selected = tab,
-        onSelect = { tab = it },
-        onMicClick = { messages.show(notReady) },
-        modifier = modifier,
-        snackbar = messages.host,
-    ) { padding ->
-        // Every tab keeps its place in the list.
-        screens.SaveableStateProvider(tab.name) {
-            when (tab) {
-                Tab.PAGES -> PagesScreen(padding, messages, editor::onNew, editor::onOpen)
-                Tab.SETTINGS -> SettingsScreen(onTrashClick = { isTrashOpen = true }, padding)
-            }
+    val onClose = {
+        editor.onClose { id ->
+            messages.show(noteDeleted, undo, onAction = { editor.onRestore(id, note.pageId) })
         }
     }
+    EditorScreen(note, editor::onSave, onClose, modifier)
 }
+
+@Composable
+private fun WaitingDraft(dictation: DictationViewModel) {
+    val draft by dictation.waiting.collectAsStateWithLifecycle()
+    draft?.let { WaitingDraft(onOpen = { dictation.onOpen(it) }) }
+}
+
+@Composable
+private fun Denied(page: Page?, editor: EditorViewModel, onClose: () -> Unit) = MicrophoneDenied(
+    onWrite = {
+        onClose()
+        page?.let(editor::onNew)
+    },
+    onDismiss = onClose,
+)
 
 /** The content gets the padding that keeps it clear of the bar, and may scroll under it. */
 @Composable

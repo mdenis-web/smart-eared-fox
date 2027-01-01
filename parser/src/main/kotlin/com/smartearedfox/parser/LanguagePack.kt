@@ -27,6 +27,13 @@ class LanguagePack(
 
 object Languages {
     val all: List<LanguagePack> = listOf(Russian, English)
+
+    /** The code of the language, or of English if there is no such one. */
+    fun supported(code: String): String = pack(code).code
+
+    fun parser(code: String): NoteParser = RuleParser(pack(code))
+
+    private fun pack(code: String) = all.find { it.code == code } ?: English
 }
 
 /** Splits the words of a pack, so that it stays readable. */

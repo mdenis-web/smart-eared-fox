@@ -36,18 +36,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +55,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.components.screenEdges
+import com.smartearedfox.presentation.components.tabMovesFocus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
@@ -162,7 +155,6 @@ private fun Field(
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val focusManager = LocalFocusManager.current
     val isSingleLine = lineLimits == TextFieldLineLimits.SingleLine
     BasicTextField(
         state = state,
@@ -183,13 +175,6 @@ private fun Field(
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = label }
-            // Without this Tab writes a tab, and there is no way out of the field from a keyboard.
-            .onPreviewKeyEvent { event ->
-                val isTab = event.key == Key.Tab
-                if (isTab && event.type == KeyEventType.KeyDown) {
-                    focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
-                }
-                isTab
-            },
+            .tabMovesFocus(),
     )
 }

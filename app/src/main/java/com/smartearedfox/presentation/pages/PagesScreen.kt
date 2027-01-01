@@ -1,6 +1,7 @@
 package com.smartearedfox.presentation.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ fun PagesScreen(
     modifier: Modifier = Modifier,
     viewModel: PagesViewModel = hiltViewModel(),
     noteViewModel: NoteViewModel = hiltViewModel(),
+    notice: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val defaultTitle = stringResource(R.string.notebook_title)
@@ -83,7 +85,7 @@ fun PagesScreen(
     )
     // Nothing is shown while the pages are read: a short "no notes" would frighten.
     val shown = state ?: return
-    PagesContent(shown, notebookTitle, actions, contentPadding, modifier)
+    PagesContent(shown, notebookTitle, actions, contentPadding, modifier, notice = notice)
     dialog?.let { open ->
         OpenedDialog(open, shown, notebookTitle, viewModel, defaultTitle, onClose = { dialog = null })
     }
@@ -193,6 +195,7 @@ internal fun PagesContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     isLow: Boolean = isLowScreen(),
+    notice: @Composable () -> Unit = {},
 ) {
     val direction = LocalLayoutDirection.current
     val sides = PaddingValues(
@@ -205,6 +208,7 @@ internal fun PagesContent(
             NotebookTitle(notebookTitle, actions.onRenameNotebook, Modifier.padding(sides))
         }
         PageTabs(state.pages, state.selected, actions.onSelect, actions.onAdd, sides)
+        Box(Modifier.padding(sides)) { notice() }
         state.selected?.let { page ->
             HorizontalDivider(thickness = 3.dp, color = tabColor(page.color))
             // Every page keeps its place in the list.
