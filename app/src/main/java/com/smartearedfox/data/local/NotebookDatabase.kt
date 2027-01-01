@@ -27,6 +27,7 @@ abstract class NotebookDatabase : RoomDatabase() {
     abstract fun notes(): NoteDao
     abstract fun trash(): TrashDao
     abstract fun drafts(): VoiceDraftDao
+    abstract fun imports(): ImportDao
 }
 
 @Entity(tableName = "pages")
@@ -114,6 +115,24 @@ interface PageDao {
     @Transaction
     suspend fun reorder(ids: List<String>) {
         (ids + orderedIds()).distinct().forEachIndexed { position, id -> setPosition(id, position) }
+    }
+}
+
+@Dao
+interface ImportDao {
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM pages")
+    suspend fun nextPosition(): Int
+
+    @Insert
+    suspend fun insertPage(page: PageEntity)
+
+    @Insert
+    suspend fun insertNotes(notes: List<NoteEntity>)
+
+    @Transaction
+    suspend fun insertWithPage(page: PageEntity, notes: List<NoteEntity>) {
+        insertPage(page.copy(position = nextPosition()))
+        insertNotes(notes)
     }
 }
 

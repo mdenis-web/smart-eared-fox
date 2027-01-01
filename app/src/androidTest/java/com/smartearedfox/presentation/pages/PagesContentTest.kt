@@ -156,6 +156,18 @@ class PagesContentTest {
         assertTrue(composeRule.onNodeWithText("Note 29").getBoundsInRoot().bottom <= SIZE.height - BAR)
     }
 
+    @Test
+    fun restOfLongNoteIsShownWhenAsked() {
+        val text = "a\n\n".repeat(SHOWN_LENGTH / 3) + "the end"
+        state = state.copy(notes = listOf(sampleNote("n", "Note", text)))
+        show()
+        val more = context.getString(R.string.show_more)
+        composeRule.onNodeWithText("the end").assertDoesNotExist()
+        composeRule.onNodeWithText(more).performScrollTo().performClick()
+        composeRule.onNodeWithText("the end").assertExists()
+        composeRule.onNodeWithText(more).assertDoesNotExist()
+    }
+
     private fun show(fontScale: Float = 1f) = composeRule.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(SIZE)) {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) { Content() }

@@ -52,6 +52,7 @@ fun PagesScreen(
     messages: Messages,
     onNoteAdd: (Page) -> Unit,
     onNoteOpen: (Note, Page) -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PagesViewModel = hiltViewModel(),
     noteViewModel: NoteViewModel = hiltViewModel(),
@@ -78,6 +79,7 @@ fun PagesScreen(
             messages.show(deleted, undo, onAction = { viewModel.onPageRestore(page.id) })
         },
         onShare = { page, way -> sharing.share(page, state?.notes.orEmpty(), way) },
+        onImport = onImport,
         onNoteAdd = onNoteAdd,
         onNoteClick = { chosenNote = it.id },
         onCheck = noteViewModel::onCheck,

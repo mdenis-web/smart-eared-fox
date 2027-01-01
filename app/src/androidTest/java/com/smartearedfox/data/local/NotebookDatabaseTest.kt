@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.smartearedfox.domain.model.ImportedNote
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
@@ -228,6 +229,24 @@ class NotebookDatabaseTest {
     fun unknownColorBecomesTheDefault() = runTest {
         database.pages().insert(PageEntity("p", "From the future", "TEAL", 0, false, 0, 0, null))
         assertEquals(PageColor.ORANGE, pages.pages.first().single().color)
+    }
+
+    @Test
+    fun importedNotesKeepTheirOrderAndDates() = runTest {
+        val imports = RoomImportRepository(database.imports(), clock)
+        val old = ImportedNote("old", "", "ru", clock.now.minusSeconds(60), clock.now.minusSeconds(30))
+        val pageId = imports.addPage(
+            "File",
+            PageColor.LILAC,
+            listOf(ImportedNote("a", "1"), ImportedNote("b", "2"), old),
+        )
+        assertEquals("File", pages.pages.first().single().title)
+        val added = notes.notes(pageId).first()
+        assertEquals(listOf("a", "b", "old"), added.map { it.title })
+        assertEquals(listOf(old.createdAt, old.updatedAt), added.last().let { listOf(it.createdAt, it.updatedAt) })
+        val ids = imports.add(pageId, listOf(ImportedNote("c", "3")))
+        assertEquals("3", notes.find(ids.single())?.body)
+        assertEquals(4, notes.notes(pageId).first().size)
     }
 
     private suspend fun page() = pages.add("page", PageColor.SAND)

@@ -15,6 +15,7 @@ import androidx.test.filters.SdkSuppress
 import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
 import com.smartearedfox.domain.model.Deleted
+import com.smartearedfox.domain.model.ImportedFile
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.Trash
@@ -30,6 +31,7 @@ import com.smartearedfox.presentation.dictation.MicrophoneDenied
 import com.smartearedfox.presentation.dictation.WaitingDraft
 import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.OpenedNote
+import com.smartearedfox.presentation.importing.ImportDialog
 import com.smartearedfox.presentation.main.MainLayout
 import com.smartearedfox.presentation.main.Tab
 import com.smartearedfox.presentation.pages.NoteMenuActions
@@ -138,6 +140,15 @@ class AccessibilityTest {
 
     @Test
     fun deniedMicrophoneLight() = check(isDark = false) { MicrophoneDenied({}, {}) }
+
+    @Test
+    fun importLight() = check(isDark = false) { Import() }
+
+    @Test
+    fun importDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Import() }
+
+    @Composable
+    private fun Import() = ImportDialog(ImportedFile("Recipes", emptyList()), PAGES, {}, {})
 
     @Test
     fun waitingDraftLight() = check(isDark = false) { Surface { WaitingDraft({}) } }

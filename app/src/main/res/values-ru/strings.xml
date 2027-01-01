@@ -17,6 +17,7 @@
     <string name="title">Название</string>
     <string name="notebook_rename">Переименовать тетрадь</string>
     <string name="page">Страница</string>
+    <string name="show_more">Показать ещё</string>
     <string name="page_add">Новая страница</string>
     <string name="page_actions">Действия со страницей</string>
     <string name="page_edit">Название и цвет</string>
@@ -114,6 +115,20 @@
         <item quantity="few">%d повтора</item>
         <item quantity="many">%d повторов</item>
         <item quantity="other">%d повтора</item>
+    </plurals>
+    <string name="import_file">Импорт файла .md</string>
+    <string name="import_hint">Новой страницей или на существующую</string>
+    <string name="import_where">Куда добавить файл?</string>
+    <string name="import_new_page">Новая страница «%1$s»</string>
+    <string name="import_too_large">Файл больше 1 МБ</string>
+    <string name="import_not_text">Это не текстовый файл в UTF-8</string>
+    <string name="import_unreadable">Не удалось прочитать файл</string>
+    <string name="import_no_picker">На телефоне нет приложения для выбора файлов</string>
+    <plurals name="import_added">
+        <item quantity="one">Добавлена %d заметка</item>
+        <item quantity="few">Добавлено %d заметки</item>
+        <item quantity="many">Добавлено %d заметок</item>
+        <item quantity="other">Добавлено %d заметки</item>
     </plurals>
     <plurals name="note_count">
         <item quantity="one">%d заметка</item>
