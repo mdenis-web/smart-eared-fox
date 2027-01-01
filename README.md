@@ -13,6 +13,7 @@ The app is at the start of development: there is nothing to install yet.
 - Save a copy of the whole notebook as a ZIP with Markdown files, and restore it on another phone.
 
 Voice and notes stay on the phone. The app does not ask for network access, and every build checks this.
+Read the [Privacy Policy](docs/legal/privacy-policy.en.md) and the [Terms of Use](docs/legal/terms-of-use.en.md).
 
 ## Build
 
@@ -43,3 +44,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md) and
 [GPL-3.0](LICENSE)
 
 Speech recognition: [TinyASR](https://github.com/dkaraush/tinyasr), Apache-2.0. Its source code is in `speech/tinyasr`.
+The app shows the licenses of all libraries and models in "Settings", "About", "Open source licenses".
