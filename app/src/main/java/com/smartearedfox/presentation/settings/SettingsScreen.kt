@@ -37,9 +37,7 @@ import com.smartearedfox.domain.model.AppTheme
 import com.smartearedfox.domain.model.VoiceSettings
 import com.smartearedfox.domain.usecase.TRASH_DAYS
 import com.smartearedfox.presentation.backup.BackupState
-import com.smartearedfox.presentation.backup.rememberBackup
 import com.smartearedfox.presentation.components.ChoiceDialog
-import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLargeScreen
 import com.smartearedfox.presentation.pages.noteDate
 import java.time.LocalDate
@@ -66,10 +64,10 @@ private val AppLanguage.title: Int
     }
 
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     onImportClick: () -> Unit,
     onTrashClick: () -> Unit,
-    messages: Messages,
+    backup: BackupState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -96,7 +94,7 @@ fun SettingsScreen(
     SettingsContent(
         voice = voice,
         appearance = AppearanceState(theme, language, isUpright),
-        backup = rememberBackup(messages),
+        backup = backup,
         actions = actions,
         contentPadding = contentPadding,
         modifier = modifier,

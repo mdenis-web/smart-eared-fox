@@ -21,6 +21,7 @@ import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.RestoredCount
 import com.smartearedfox.domain.model.Trash
 import com.smartearedfox.domain.model.VoiceSettings
+import com.smartearedfox.presentation.backup.BackupReminder
 import com.smartearedfox.presentation.backup.BackupState
 import com.smartearedfox.presentation.backup.RestoreDialog
 import com.smartearedfox.presentation.components.ChoiceDialog
@@ -143,6 +144,12 @@ class AccessibilityTest {
 
     @Test
     fun deniedMicrophoneLight() = check(isDark = false) { MicrophoneDenied({}, {}) }
+
+    @Test
+    fun backupReminderLight() = check(isDark = false) { BackupReminder(BackupState()) }
+
+    @Test
+    fun backupReminderDarkWithLargeText() = check(isDark = true, fontScale = 2f) { BackupReminder(BackupState()) }
 
     @Test
     fun restoreLight() = check(isDark = false) { Restore() }

@@ -123,6 +123,8 @@
         <item quantity="other">%d notes added</item>
     </plurals>
     <string name="backup_save">Save a copy</string>
+    <string name="backup_reminder">New notes are only on this phone.</string>
+    <string name="later">Later</string>
     <string name="backup_hint">There is no copy in the cloud.</string>
     <string name="backup_last">The last one: %1$s</string>
     <string name="backup_failed">The copy was not saved. Choose another place.</string>

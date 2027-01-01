@@ -27,22 +27,33 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 private const val KEY_SAVED_AT = "savedAt"
+private const val KEY_REMINDED_AT = "remindedAt"
 
 /** Errors are not logged: they may have the names of files, and these are the titles of notes. */
 @Singleton
 class BackupFiles @Inject constructor(@ApplicationContext private val context: Context, private val clock: Clock) :
     BackupFileRepository {
     private val preferences = context.getSharedPreferences("backup", Context.MODE_PRIVATE)
-    private val mutableSavedAt = MutableStateFlow(
-        preferences.getLong(KEY_SAVED_AT, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
-    )
+    private val mutableSavedAt = MutableStateFlow(date(KEY_SAVED_AT))
+    private val mutableRemindedAt =
+        MutableStateFlow(date(KEY_REMINDED_AT) ?: clock.instant().also { save(KEY_REMINDED_AT, it) })
     override val lastSavedAt: StateFlow<Instant?> = mutableSavedAt.asStateFlow()
+    override val lastRemindedAt: StateFlow<Instant> = mutableRemindedAt.asStateFlow()
+
+    override fun setReminded(at: Instant) {
+        save(KEY_REMINDED_AT, at)
+        mutableRemindedAt.value = at
+    }
+
+    private fun date(key: String) = preferences.getLong(key, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+
+    private fun save(key: String, date: Instant) = preferences.edit { putLong(key, date.toEpochMilli()) }
 
     override suspend fun write(address: String, backup: Backup): Boolean = withContext(Dispatchers.IO) {
         val now = clock.instant()
         val isWritten = writeZip(address, backup.toFiles(now))
         if (isWritten) {
-            preferences.edit { putLong(KEY_SAVED_AT, now.toEpochMilli()) }
+            save(KEY_SAVED_AT, now)
             mutableSavedAt.value = now
         } else {
             delete(address)

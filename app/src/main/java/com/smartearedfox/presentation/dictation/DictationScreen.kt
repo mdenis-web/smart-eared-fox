@@ -8,32 +8,25 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.Messages
+import com.smartearedfox.presentation.components.Notice
 import com.smartearedfox.speech.SpeechProblem
 
 /** Covers the whole app from the tap on the microphone until the text is saved, deleted or put off. */
@@ -165,20 +158,7 @@ internal fun MicrophoneDenied(onWrite: () -> Unit, onDismiss: () -> Unit) {
 
 /** A call, a crash or a closed check has left a dictation behind. */
 @Composable
-internal fun WaitingDraft(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(modifier.fillMaxWidth(), color = scheme.surfaceVariant) {
-        FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.draft_waiting),
-                color = scheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            TextButton(onOpen) { Text(stringResource(R.string.open)) }
-        }
+internal fun WaitingDraft(onOpen: () -> Unit, modifier: Modifier = Modifier) =
+    Notice(stringResource(R.string.draft_waiting), modifier) {
+        TextButton(onOpen) { Text(stringResource(R.string.open)) }
     }
-}
