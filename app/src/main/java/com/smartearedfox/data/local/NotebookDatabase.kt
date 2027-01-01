@@ -28,6 +28,7 @@ abstract class NotebookDatabase : RoomDatabase() {
     abstract fun trash(): TrashDao
     abstract fun drafts(): VoiceDraftDao
     abstract fun imports(): ImportDao
+    abstract fun backup(): BackupDao
 }
 
 @Entity(tableName = "pages")
@@ -133,6 +134,41 @@ interface ImportDao {
     suspend fun insertWithPage(page: PageEntity, notes: List<NoteEntity>) {
         insertPage(page.copy(position = nextPosition()))
         insertNotes(notes)
+    }
+}
+
+/** Pages and notes, also the deleted ones, in the order of the screen. */
+class NotebookRows(val pages: List<PageEntity>, val notes: List<NoteEntity>)
+
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM pages ORDER BY isPinned DESC, position, createdAtMs")
+    suspend fun pages(): List<PageEntity>
+
+    @Query("SELECT * FROM notes ORDER BY createdAtMs DESC, rowid DESC")
+    suspend fun notes(): List<NoteEntity>
+
+    @Upsert
+    suspend fun savePages(pages: List<PageEntity>)
+
+    @Upsert
+    suspend fun saveNotes(notes: List<NoteEntity>)
+
+    @Query("DELETE FROM pages WHERE id = :id")
+    suspend fun deletePage(id: String)
+
+    /** One transaction, so the pages and the notes belong together. */
+    @Transaction
+    suspend fun read() = NotebookRows(pages(), notes())
+
+    /** Everything or nothing. */
+    @Transaction
+    suspend fun change(toPlan: (NotebookRows) -> RestorePlan): RestorePlan {
+        val plan = toPlan(read())
+        plan.extraPageId?.let { deletePage(it) }
+        savePages(plan.pages)
+        saveNotes(plan.notes)
+        return plan
     }
 }
 

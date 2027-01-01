@@ -122,6 +122,26 @@
         <item quantity="one">%d note added</item>
         <item quantity="other">%d notes added</item>
     </plurals>
+    <string name="backup_save">Save a copy</string>
+    <string name="backup_hint">There is no copy in the cloud.</string>
+    <string name="backup_last">The last one: %1$s</string>
+    <string name="backup_failed">The copy was not saved. Choose another place.</string>
+    <string name="restore_from">Restore from a copy</string>
+    <string name="restore_hint">Nothing on the phone is deleted</string>
+    <string name="restore_title">Restore the notes?</string>
+    <string name="restore">Restore</string>
+    <string name="restore_added">Added: %1$s</string>
+    <string name="restore_updated">Updated: %1$s</string>
+    <string name="restore_both">Added: %1$s, updated: %2$s</string>
+    <string name="restore_others_stay">The other notes stay as they are.</string>
+    <string name="restore_nothing_new">Everything in this copy is already on the phone.</string>
+    <string name="restore_damaged">The copy is damaged, nothing has changed. Cannot read: %1$s</string>
+    <string name="restore_newer">The copy is made by a newer version of the app. Update the app first.</string>
+    <string name="restore_not_backup">This is not a copy of the notebook</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Copy saved: %d note</item>
+        <item quantity="other">Copy saved: %d notes</item>
+    </plurals>
     <plurals name="note_count">
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>

@@ -110,7 +110,7 @@ fun MainScreen(
                             notice = { WaitingDraft(dictation) },
                         )
 
-                        Tab.SETTINGS -> SettingsScreen(importFile, onTrashClick = { isTrashOpen = true }, padding)
+                        Tab.SETTINGS -> SettingsScreen(importFile, { isTrashOpen = true }, messages, padding)
                     }
                 }
             }

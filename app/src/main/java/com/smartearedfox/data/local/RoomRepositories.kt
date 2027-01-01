@@ -84,7 +84,7 @@ class RoomTrashRepository @Inject constructor(private val dao: TrashDao, private
 
 internal fun newId() = UUID.randomUUID().toString()
 
-private fun PageEntity.toPage() = Page(
+internal fun PageEntity.toPage() = Page(
     id = id,
     title = title,
     // The name may come from a newer version of the app.

@@ -9,13 +9,16 @@ import com.smartearedfox.domain.model.ImportedNote
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.domain.model.RestoredCount
 import com.smartearedfox.domain.model.VoiceDraft
+import com.smartearedfox.domain.repository.NotebookTitleRepository
 import com.smartearedfox.domain.usecase.EraseOldTrash
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -247,6 +250,38 @@ class NotebookDatabaseTest {
         val ids = imports.add(pageId, listOf(ImportedNote("c", "3")))
         assertEquals("3", notes.find(ids.single())?.body)
         assertEquals(4, notes.notes(pageId).first().size)
+    }
+
+    @Test
+    fun copyIsTheSameOnAnotherPhone() = runTest {
+        val title = TestTitle()
+        val backups = RoomBackupRepository(database.backup(), title)
+        val ideas = pages.add("Идеи", PageColor.LILAC)
+        val work = pages.add("Работа", PageColor.SAND)
+        pages.setPinned(work.id, true)
+        // Three notes of the same moment keep their order.
+        repeat(3) { notes.add(ideas.id, "$it", "- [ ] $it") }
+        trash.deleteNote(notes.add(ideas.id, "deleted", "").id)
+        title.setTitle("Моя тетрадь")
+        val copy = backups.read()
+        assertEquals(3, copy.noteCount)
+
+        database.clearAllTables()
+        title.setTitle(null)
+        pages.addFirst("Идеи", PageColor.ORANGE)
+        assertEquals(RestoredCount(3, 0), backups.count(copy))
+        assertEquals(RestoredCount(3, 0), backups.restore(copy))
+        assertEquals(copy, backups.read())
+        assertEquals(RestoredCount(0, 0), backups.restore(copy))
+        assertEquals(copy, backups.read())
+    }
+
+    private class TestTitle : NotebookTitleRepository {
+        override val title = MutableStateFlow<String?>(null)
+
+        override fun setTitle(title: String?) {
+            this.title.value = title
+        }
     }
 
     private suspend fun page() = pages.add("page", PageColor.SAND)
