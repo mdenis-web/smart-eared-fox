@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
+import com.smartearedfox.domain.model.VoiceSettings
 import com.smartearedfox.domain.usecase.TRASH_DAYS
 import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.components.isLargeScreen
@@ -63,6 +64,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val voice by viewModel.voice.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
     val isUpright by viewModel.isUpright.collectAsStateWithLifecycle()
     var language by rememberSaveable { mutableStateOf(viewModel.language()) }
@@ -73,12 +75,17 @@ fun SettingsScreen(
         onPauseOrDispose {}
     }
 
-    SettingsContent(
-        appearance = AppearanceState(theme, language, isUpright),
+    val actions = SettingsActions(
+        onVoiceChange = viewModel::onVoiceChange,
         onThemeClick = { dialog = SettingsDialog.THEME },
         onLanguageClick = { dialog = SettingsDialog.LANGUAGE },
         onUprightChange = viewModel::onUprightChange,
         onTrashClick = onTrashClick,
+    )
+    SettingsContent(
+        voice = voice,
+        appearance = AppearanceState(theme, language, isUpright),
+        actions = actions,
         contentPadding = contentPadding,
         modifier = modifier,
     )
@@ -114,13 +121,19 @@ fun SettingsScreen(
 
 internal data class AppearanceState(val theme: AppTheme, val language: AppLanguage, val isUpright: Boolean)
 
+internal class SettingsActions(
+    val onVoiceChange: (VoiceSettings) -> Unit = {},
+    val onThemeClick: () -> Unit = {},
+    val onLanguageClick: () -> Unit = {},
+    val onUprightChange: (Boolean) -> Unit = {},
+    val onTrashClick: () -> Unit = {},
+)
+
 @Composable
 internal fun SettingsContent(
+    voice: VoiceSettings,
     appearance: AppearanceState,
-    onThemeClick: () -> Unit,
-    onLanguageClick: () -> Unit,
-    onUprightChange: (Boolean) -> Unit,
-    onTrashClick: () -> Unit,
+    actions: SettingsActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -138,21 +151,26 @@ internal fun SettingsContent(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() },
         )
+        VoiceSection(voice, actions.onVoiceChange)
         SectionTitle(R.string.settings_appearance)
-        SettingRow(stringResource(R.string.settings_theme), stringResource(appearance.theme.title), onThemeClick)
+        SettingRow(
+            stringResource(R.string.settings_theme),
+            stringResource(appearance.theme.title),
+            actions.onThemeClick,
+        )
         SettingRow(
             title = stringResource(R.string.settings_language),
             text = stringResource(appearance.language.title),
-            onClick = onLanguageClick,
+            onClick = actions.onLanguageClick,
         )
         if (!LocalConfiguration.current.isLargeScreen()) {
-            SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, onUprightChange)
+            SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, actions.onUprightChange)
         }
         SectionTitle(R.string.settings_notes)
         SettingRow(
             title = stringResource(R.string.trash),
             text = pluralStringResource(R.plurals.trash_kept, TRASH_DAYS, TRASH_DAYS),
-            onClick = onTrashClick,
+            onClick = actions.onTrashClick,
         )
     }
 }

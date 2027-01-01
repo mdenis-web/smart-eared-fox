@@ -103,14 +103,25 @@ class DictationScreensTest {
             context.getString(R.string.record_finish),
         ).assertIsDisplayed().performClick()
         text(R.string.cancel).assertIsDisplayed().performClick()
-        assertEquals(listOf("stop", "cancel"), clicks)
+        composeRule.onNodeWithText("English", substring = true).assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Русский").performClick()
+        assertEquals(listOf("stop", "cancel", "ru"), clicks)
     }
 
     private fun text(id: Int) = composeRule.onNodeWithText(context.getString(id))
 
     @Composable
-    private fun Listening(speech: SpeechState, isLow: Boolean) =
-        ListeningScreen(speech, "Ideas", { clicks += "stop" }, { clicks += "cancel" }, isLow = isLow)
+    private fun Listening(speech: SpeechState, isLow: Boolean) = ListeningScreen(
+        speech = speech,
+        pageTitle = "Ideas",
+        language = "en",
+        actions = ListeningActions(
+            onStop = { clicks += "stop" },
+            onCancel = { clicks += "cancel" },
+            onLanguageSelect = { clicks += it },
+        ),
+        isLow = isLow,
+    )
 
     @Composable
     private fun Checking(draft: OpenedDraft, isLow: Boolean) {
