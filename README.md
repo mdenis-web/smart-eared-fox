@@ -9,7 +9,7 @@ The app is at the start of development: there is nothing to install yet.
 - Recognize Russian and English speech on the phone, without the internet.
 - Keep notes as Markdown on pages with your own names.
 - Show the text for checking before it is saved.
-- Share and export notes as ordinary files.
+- Share and export notes as ordinary files, and import Markdown files.
 
 Voice and notes stay on the phone. The app does not ask for network access, and every build checks this.
 

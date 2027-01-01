@@ -17,6 +17,7 @@
     <string name="title">Title</string>
     <string name="notebook_rename">Rename the notebook</string>
     <string name="page">Page</string>
+    <string name="show_more">Show more</string>
     <string name="page_add">New page</string>
     <string name="page_actions">Page actions</string>
     <string name="page_edit">Name and color</string>
@@ -108,6 +109,18 @@
     <plurals name="draft_repeats">
         <item quantity="one">%d repeat</item>
         <item quantity="other">%d repeats</item>
+    </plurals>
+    <string name="import_file">Import an .md file</string>
+    <string name="import_hint">As a new page or into an existing one</string>
+    <string name="import_where">Where to add the file?</string>
+    <string name="import_new_page">New page “%1$s”</string>
+    <string name="import_too_large">The file is larger than 1 MB</string>
+    <string name="import_not_text">This is not a text file in UTF-8</string>
+    <string name="import_unreadable">The file could not be read</string>
+    <string name="import_no_picker">There is no app to choose files</string>
+    <plurals name="import_added">
+        <item quantity="one">%d note added</item>
+        <item quantity="other">%d notes added</item>
     </plurals>
     <plurals name="note_count">
         <item quantity="one">%d note</item>

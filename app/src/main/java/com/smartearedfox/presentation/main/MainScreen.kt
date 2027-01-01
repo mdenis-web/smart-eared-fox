@@ -43,6 +43,7 @@ import com.smartearedfox.presentation.dictation.rememberRecordClick
 import com.smartearedfox.presentation.editor.EditorScreen
 import com.smartearedfox.presentation.editor.EditorViewModel
 import com.smartearedfox.presentation.editor.OpenedNote
+import com.smartearedfox.presentation.importing.rememberImport
 import com.smartearedfox.presentation.pages.PagesScreen
 import com.smartearedfox.presentation.pages.PagesViewModel
 import com.smartearedfox.presentation.settings.SettingsScreen
@@ -67,15 +68,16 @@ fun MainScreen(
         onAllowed = { dictation.onRecord(note?.pageId ?: pageState?.selected?.id, isForNote = note != null) },
         onDenied = { isMicrophoneDenied = true },
     )
-    val onSaved = { pageId: String ->
+    val showPage = { pageId: String ->
         tab = Tab.PAGES
         pages.onPageSelect(pageId)
     }
+    val importFile = rememberImport(messages, onAdded = showPage)
     DictationMessages(
         viewModel = dictation,
         messages = messages,
         onRetry = record,
-        onSaved = onSaved,
+        onSaved = showPage,
         onForNote = { editor.onDictated(it.draft, it.words) },
     )
     if (isMicrophoneDenied) {
@@ -103,11 +105,12 @@ fun MainScreen(
                             messages = messages,
                             onNoteAdd = editor::onNew,
                             onNoteOpen = editor::onOpen,
+                            onImport = importFile,
                             viewModel = pages,
                             notice = { WaitingDraft(dictation) },
                         )
 
-                        Tab.SETTINGS -> SettingsScreen(onTrashClick = { isTrashOpen = true }, padding)
+                        Tab.SETTINGS -> SettingsScreen(importFile, onTrashClick = { isTrashOpen = true }, padding)
                     }
                 }
             }

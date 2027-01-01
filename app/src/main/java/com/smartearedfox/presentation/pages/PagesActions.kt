@@ -12,6 +12,7 @@ internal class PagesActions(
     val onMove: (Page, Move) -> Unit = { _, _ -> },
     val onDelete: (Page) -> Unit = {},
     val onShare: (Page, ShareWay) -> Unit = { _, _ -> },
+    val onImport: () -> Unit = {},
     val onNoteAdd: (Page) -> Unit = {},
     val onNoteClick: (Note) -> Unit = {},
     /** Gets the note, the place of the checkbox in its text and the new state. */

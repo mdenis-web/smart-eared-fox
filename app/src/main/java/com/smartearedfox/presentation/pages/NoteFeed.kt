@@ -40,7 +40,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
-import com.smartearedfox.presentation.markdown.MarkdownText
 import com.smartearedfox.presentation.theme.tabColor
 import java.time.LocalDate
 
@@ -141,6 +140,6 @@ private fun NoteItem(note: Note, page: Page, today: LocalDate, actions: PagesAct
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        MarkdownText(note.body, onCheck = { offset, isChecked -> actions.onCheck(note, offset, isChecked) })
+        LongText(note.body, onCheck = { offset, isChecked -> actions.onCheck(note, offset, isChecked) })
     }
 }

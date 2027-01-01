@@ -5,7 +5,12 @@ import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 
 private const val MAX_NAME_LENGTH = 60
-private val NOTE_DIVIDER = listOf("", "", "---", "", "").joinToString("\n")
+
+/** Between the notes in a file of a page. */
+internal val NOTE_DIVIDER = listOf("", "", "---", "", "").joinToString("\n")
+
+/** The key with the number of notes. Only files of pages have it. */
+internal const val PAGE_NOTES = "notes"
 private const val DEFAULT_NAME = "note"
 private val NOT_FOR_NAMES = Regex("""[\\/:*?"<>|\p{Cntrl}]+""")
 
@@ -32,7 +37,12 @@ fun Note.toFile(words: String): MarkdownFile {
 
 /** All notes in one file. */
 fun Page.toFile(notes: List<Note>): MarkdownFile {
-    val header = listOf("title" to title.quoted(), "created" to "$createdAt", "updated" to "$updatedAt")
+    val header = listOf(
+        "title" to title.quoted(),
+        "created" to "$createdAt",
+        "updated" to "$updatedAt",
+        PAGE_NOTES to "${notes.size}",
+    )
     val content = notes.joinToString(NOTE_DIVIDER) { note ->
         val heading = note.title.takeIf(String::isNotBlank)?.let { "## $it" }
         listOfNotNull(heading, note.body.trim()).filter(String::isNotBlank).joinToString("\n\n")

@@ -59,6 +59,7 @@ private val AppLanguage.title: Int
 
 @Composable
 fun SettingsScreen(
+    onImportClick: () -> Unit,
     onTrashClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -80,6 +81,7 @@ fun SettingsScreen(
         onThemeClick = { dialog = SettingsDialog.THEME },
         onLanguageClick = { dialog = SettingsDialog.LANGUAGE },
         onUprightChange = viewModel::onUprightChange,
+        onImportClick = onImportClick,
         onTrashClick = onTrashClick,
     )
     SettingsContent(
@@ -126,6 +128,7 @@ internal class SettingsActions(
     val onThemeClick: () -> Unit = {},
     val onLanguageClick: () -> Unit = {},
     val onUprightChange: (Boolean) -> Unit = {},
+    val onImportClick: () -> Unit = {},
     val onTrashClick: () -> Unit = {},
 )
 
@@ -167,6 +170,7 @@ internal fun SettingsContent(
             SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, actions.onUprightChange)
         }
         SectionTitle(R.string.settings_notes)
+        SettingRow(stringResource(R.string.import_file), stringResource(R.string.import_hint), actions.onImportClick)
         SettingRow(
             title = stringResource(R.string.trash),
             text = pluralStringResource(R.plurals.trash_kept, TRASH_DAYS, TRASH_DAYS),

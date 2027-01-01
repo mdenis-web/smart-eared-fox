@@ -48,6 +48,7 @@ class ExportTest {
             "title: \"Ideas\"",
             "created: 2027-01-01T00:00:00Z",
             "updated: 2027-01-01T00:00:00Z",
+            "notes: 2",
             "---",
             "",
             "## a",
