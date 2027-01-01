@@ -81,6 +81,15 @@ class LiveSessionTest {
         assertFalse(session.state.value.phase == SpeechPhase.DONE)
     }
 
+    @Test
+    fun `phone that cannot keep up is noticed, but not a late start`() {
+        val late = Lag()
+        assertFalse(late.isTooLong(heard = 5 * SAMPLE_RATE, recognized = SAMPLE_RATE))
+        assertFalse(late.isTooLong(heard = 6 * SAMPLE_RATE, recognized = 5 * SAMPLE_RATE))
+        assertTrue(late.isTooLong(heard = 9 * SAMPLE_RATE, recognized = 7 * SAMPLE_RATE))
+        assertTrue(Lag().isTooLong(heard = 20 * SAMPLE_RATE, recognized = 11 * SAMPLE_RATE))
+    }
+
     private fun seconds(max: Int) = SpeechRequest("ru", maxSeconds = max)
 
     private fun TestScope.session(
@@ -108,6 +117,10 @@ private class FakeEngine(vararg script: List<EngineEvent>, private val problem: 
     }
 
     override fun start(language: String, hints: List<String>) = this
+
+    override fun saveWork() = Unit
+
+    override fun release() = Unit
 
     override fun push(sound: FloatArray): List<EngineEvent> {
         pushed++
