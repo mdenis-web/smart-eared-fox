@@ -38,5 +38,7 @@ class RoomVoiceDraftRepository @Inject constructor(private val dao: VoiceDraftDa
         return note?.toNote()
     }
 
+    override suspend fun addToNote(draftId: String, noteId: String) = dao.addToNote(draftId, noteId)
+
     override suspend fun delete(draftId: String) = dao.delete(draftId)
 }

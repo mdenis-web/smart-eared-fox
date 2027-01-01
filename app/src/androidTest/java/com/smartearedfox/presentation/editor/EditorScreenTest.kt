@@ -111,7 +111,7 @@ class EditorScreenTest {
         // The system keyboard would slide in and move the buttons away from under a click.
         InterceptPlatformTextInput({ _, _ -> awaitCancellation() }) {
             FoxTheme {
-                EditorScreen(note, { saved += note.body.text.toString() }, { isClosed = true }, isLow = isLow)
+                EditorScreen(note, { saved += note.body.text.toString() }, { isClosed = true }, {}, isLow = isLow)
             }
         }
     }

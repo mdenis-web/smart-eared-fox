@@ -68,6 +68,7 @@
     <string name="copied">Copied</string>
     <string name="share_too_long">The text is too long. Share it as a file.</string>
     <string name="share_failed">The file could not be created</string>
+    <string name="dictate">Dictate</string>
     <string name="record_listening">The fox is listening</string>
     <string name="record_finishing">Writing the last words…</string>
     <string name="record_finish">Finish the recording</string>

@@ -84,14 +84,18 @@ internal fun DictationMessages(
     messages: Messages,
     onRetry: () -> Unit,
     onSaved: (pageId: String) -> Unit,
+    onForNote: (DictationEvent.ForNote) -> Unit,
 ) {
     val resources = LocalResources.current
     val retry by rememberUpdatedState(onRetry)
     val saved by rememberUpdatedState(onSaved)
+    val forNote by rememberUpdatedState(onForNote)
     LaunchedEffect(viewModel, resources) {
         val undo = resources.getString(R.string.undo)
         viewModel.events.collect { event ->
             when (event) {
+                is DictationEvent.ForNote -> forNote(event)
+
                 is DictationEvent.Saved -> {
                     saved(event.pageId)
                     messages.show(resources.getString(R.string.draft_saved), undo) {

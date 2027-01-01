@@ -1,13 +1,16 @@
 package com.smartearedfox.presentation.editor
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.SavedStateHandle
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.Trash
+import com.smartearedfox.domain.model.VoiceDraft
 import com.smartearedfox.domain.repository.NoteRepository
 import com.smartearedfox.domain.repository.TrashRepository
+import com.smartearedfox.domain.repository.VoiceDraftRepository
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +31,7 @@ import org.junit.Test
 class EditorViewModelTest {
     private val notes = FakeNotes()
     private val state = SavedStateHandle()
-    private val editor by lazy { EditorViewModel(state, notes, notes) }
+    private val editor by lazy { EditorViewModel(state, notes, notes, notes) }
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -70,11 +73,11 @@ class EditorViewModelTest {
         editor.onNew(PAGE)
         write("text")
         editor.onSave()
-        val restarted = EditorViewModel(state, notes, notes)
+        val restarted = EditorViewModel(state, notes, notes, notes)
         assertEquals("text", restarted.opened.value?.body?.text.toString())
         assertEquals("Ideas", restarted.opened.value?.pageTitle)
         restarted.onClose {}
-        assertNull(EditorViewModel(state, notes, notes).opened.value)
+        assertNull(EditorViewModel(state, notes, notes, notes).opened.value)
     }
 
     @Test
@@ -101,16 +104,50 @@ class EditorViewModelTest {
         assertEquals(emptyList<String>(), notes.deleted)
     }
 
+    @Test
+    fun `dictated words are added at the cursor and then leave the draft`() = runTest {
+        editor.onNew(PAGE)
+        write("Купить и сыр")
+        checkNotNull(editor.opened.value).body.edit { selection = TextRange("Купить".length) }
+        editor.onDictated(DRAFT, "молоко")
+        assertEquals(mapOf("1" to "Купить молоко и сыр"), notes.bodies())
+        assertEquals(listOf("d" to "1"), notes.dictated)
+        editor.onDictated(DRAFT, "хлеб")
+        assertEquals("Купить молоко хлеб и сыр", notes.bodies()["1"])
+    }
+
+    @Test
+    fun `dictated words do not replace the selected text`() = runTest {
+        editor.onNew(PAGE)
+        write("Купить молоко")
+        checkNotNull(editor.opened.value).body.edit { selection = TextRange(0, length) }
+        editor.onDictated(DRAFT, "и хлеб")
+        assertEquals(mapOf("1" to "Купить молоко и хлеб"), notes.bodies())
+    }
+
     private fun write(text: String) = checkNotNull(editor.opened.value).body.setTextAndPlaceCursorAtEnd(text)
 
     private class FakeNotes :
         NoteRepository,
-        TrashRepository {
+        TrashRepository,
+        VoiceDraftRepository {
         private val notes = linkedMapOf<String, Note>()
         val deleted = mutableListOf<String>()
         var edits = 0
         var gate: CompletableDeferred<Unit>? = null
+        val dictated = mutableListOf<Pair<String, String>>()
         override val trash = emptyFlow<Trash>()
+        override val drafts = emptyFlow<List<VoiceDraft>>()
+
+        override suspend fun addToNote(draftId: String, noteId: String) {
+            dictated += draftId to noteId
+        }
+
+        override suspend fun save(draft: VoiceDraft) = Unit
+
+        override suspend fun confirm(draftId: String, pageId: String, title: String, body: String): Note? = null
+
+        override suspend fun delete(draftId: String) = Unit
 
         fun bodies() = notes.mapValues { it.value.body }
 
@@ -149,6 +186,7 @@ class EditorViewModelTest {
     }
 
     private companion object {
+        val DRAFT = VoiceDraft("d", "p", "э-э молоко", "ru", Instant.EPOCH)
         val PAGE = Page("p", "Ideas", PageColor.SAGE, false, Instant.EPOCH, Instant.EPOCH)
     }
 }

@@ -97,7 +97,7 @@ class AccessibilityTest {
 
     @Composable
     private fun Editor(isLow: Boolean) =
-        EditorScreen(remember { OpenedNote("1", "Ideas", NOTES[0]) }, {}, {}, isLow = isLow)
+        EditorScreen(remember { OpenedNote("1", "Ideas", NOTES[0]) }, {}, {}, {}, isLow = isLow)
 
     @Test
     fun noteMenuLight() = check(isDark = false) { NoteActions() }

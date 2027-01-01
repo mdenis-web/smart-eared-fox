@@ -20,8 +20,9 @@ import com.smartearedfox.R
 /** Buttons for those who do not know Markdown. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun FormatRow(text: TextFieldState, modifier: Modifier = Modifier) =
+internal fun FormatRow(text: TextFieldState, onMicClick: () -> Unit, modifier: Modifier = Modifier) =
     Row(modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
+        FormatButton(R.string.dictate, R.drawable.ic_mic, onClick = onMicClick)
         FormatButton(R.string.undo, R.drawable.ic_undo, isEnabled = text.undoState.canUndo) { text.undoState.undo() }
         FormatButton(R.string.format_checkbox, R.drawable.ic_checkbox) { text.toggleLines(LineMark.CHECKBOX) }
         FormatButton(R.string.format_list, R.drawable.ic_list) { text.toggleLines(LineMark.LIST) }
