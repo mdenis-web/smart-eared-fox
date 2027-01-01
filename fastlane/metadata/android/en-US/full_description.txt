@@ -1,0 +1,31 @@
+Say it, and the fox writes it down. Smart Eared Fox is a voice notebook that works without the internet.
+
+SPEAK
+• One tap on the microphone starts recording, the next one finishes it
+• Speech in Russian and English is recognized on the phone itself
+• You see the text while you speak, and check it before saving
+• The app can remove “um” and repeated words, and bring them back
+
+KEEP IN ORDER
+• Notes are on pages with names and colors of your own
+• Lists with check boxes, headings, bold and italic text
+• Everything that works by voice also works by hand
+• Deleted notes wait in the trash for 30 days
+
+TAKE WITH YOU
+• Share a note or a page as text or a Markdown file
+• Import Markdown files
+• Save all notes to one ZIP file and restore them on another phone
+
+PRIVACY
+• The app has no permission to use the internet
+• The sound is not saved, only the text stays
+• No registration, no ads, no analytics
+• Open source code under the GPL-3.0 license
+
+GOOD TO KNOW
+The fox can make mistakes, so check names, numbers and dates. Notes are only on your phone: save a copy from time to time.
+
+Android 10 or newer. 0+.
+
+Write to us: smartearedfox@example.com

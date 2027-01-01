@@ -1,0 +1,7 @@
+First test release.
+
+• Voice notes in Russian and English without the internet
+• Checking the text before it is saved
+• Pages, lists with check boxes, trash
+• Sharing and import of Markdown files, a copy of all notes in a ZIP file
+• Light and dark themes
