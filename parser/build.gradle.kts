@@ -17,3 +17,10 @@ kotlin {
 dependencies {
     testImplementation(libs.junit)
 }
+
+// The same name as in the Android modules, so that one command runs the tests of the whole project.
+tasks.register("testDebugUnitTest") {
+    group = "verification"
+    description = "Runs the tests of this module."
+    dependsOn(tasks.test)
+}
