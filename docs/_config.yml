@@ -1,0 +1,5 @@
+title: Smart Eared Fox
+plugins: [jekyll-relative-links]
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
