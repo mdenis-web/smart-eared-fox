@@ -2,6 +2,7 @@ package com.smartearedfox.data.local
 
 import android.content.Context
 import androidx.room.Room
+import com.smartearedfox.domain.repository.BackupRepository
 import com.smartearedfox.domain.repository.ImportRepository
 import com.smartearedfox.domain.repository.NoteRepository
 import com.smartearedfox.domain.repository.PageRepository
@@ -40,6 +41,9 @@ object DatabaseModule {
     fun imports(database: NotebookDatabase): ImportDao = database.imports()
 
     @Provides
+    fun backup(database: NotebookDatabase): BackupDao = database.backup()
+
+    @Provides
     fun clock(): Clock = Clock.systemUTC()
 }
 
@@ -65,4 +69,8 @@ interface RepositoryModule {
     @Binds
     @Singleton
     fun imports(repository: RoomImportRepository): ImportRepository
+
+    @Binds
+    @Singleton
+    fun backup(repository: RoomBackupRepository): BackupRepository
 }

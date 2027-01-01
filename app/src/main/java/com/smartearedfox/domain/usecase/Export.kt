@@ -50,25 +50,11 @@ fun Page.toFile(notes: List<Note>): MarkdownFile {
     return MarkdownFile(fileName(title), header.toFrontMatter() + content + "\n")
 }
 
-private fun List<Pair<String, String>>.toFrontMatter() =
-    (listOf("---") + map { (key, value) -> "$key: $value" } + listOf("---", "", "")).joinToString("\n")
-
-private fun String.quoted() = buildString {
-    append('"')
-    this@quoted.forEach { char ->
-        when {
-            char == '"' || char == '\\' -> append('\\').append(char)
-            char == '\n' -> append("\\n")
-            char.isISOControl() -> append(' ')
-            else -> append(char)
-        }
-    }
-    append('"')
-}
+private fun fileName(title: String) = safeName(title) + ".md"
 
 /** Works on every system. A leading dot would hide the file. */
-private fun fileName(title: String): String {
+internal fun safeName(title: String): String {
     val name = title.replace(NOT_FOR_NAMES, " ").replace(Regex("""\s+"""), " ").trim(' ', '.')
     val short = name.take(MAX_NAME_LENGTH).dropLastWhile { it.isHighSurrogate() || it == ' ' || it == '.' }
-    return short.ifEmpty { DEFAULT_NAME } + ".md"
+    return short.ifEmpty { DEFAULT_NAME }
 }

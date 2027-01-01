@@ -18,8 +18,11 @@ import com.smartearedfox.domain.model.Deleted
 import com.smartearedfox.domain.model.ImportedFile
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
+import com.smartearedfox.domain.model.RestoredCount
 import com.smartearedfox.domain.model.Trash
 import com.smartearedfox.domain.model.VoiceSettings
+import com.smartearedfox.presentation.backup.BackupState
+import com.smartearedfox.presentation.backup.RestoreDialog
 import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.dictation.CheckingActions
 import com.smartearedfox.presentation.dictation.CheckingScreen
@@ -142,6 +145,15 @@ class AccessibilityTest {
     fun deniedMicrophoneLight() = check(isDark = false) { MicrophoneDenied({}, {}) }
 
     @Test
+    fun restoreLight() = check(isDark = false) { Restore() }
+
+    @Test
+    fun restoreDarkWithLargeText() = check(isDark = true, fontScale = 2f) { Restore() }
+
+    @Composable
+    private fun Restore() = RestoreDialog(RestoredCount(added = 5, updated = 1), {}, {})
+
+    @Test
     fun importLight() = check(isDark = false) { Import() }
 
     @Test
@@ -188,6 +200,7 @@ class AccessibilityTest {
         SettingsContent(
             voice = VoiceSettings("en"),
             appearance = AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true),
+            backup = BackupState(Instant.EPOCH),
             actions = SettingsActions(),
             contentPadding = padding,
         )

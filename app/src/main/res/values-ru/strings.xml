@@ -130,6 +130,28 @@
         <item quantity="many">Добавлено %d заметок</item>
         <item quantity="other">Добавлено %d заметки</item>
     </plurals>
+    <string name="backup_save">Сохранить копию</string>
+    <string name="backup_hint">В облаке копии нет.</string>
+    <string name="backup_last">Последняя: %1$s</string>
+    <string name="backup_failed">Копия не сохранилась. Выберите другое место.</string>
+    <string name="restore_from">Восстановить из копии</string>
+    <string name="restore_hint">С телефона ничего не удалится</string>
+    <string name="restore_title">Восстановить заметки?</string>
+    <string name="restore">Восстановить</string>
+    <string name="restore_added">Добавлено: %1$s</string>
+    <string name="restore_updated">Обновлено: %1$s</string>
+    <string name="restore_both">Добавлено: %1$s, обновлено: %2$s</string>
+    <string name="restore_others_stay">Остальные заметки не изменятся.</string>
+    <string name="restore_nothing_new">Всё из этой копии уже есть на телефоне.</string>
+    <string name="restore_damaged">Копия повреждена, ничего не изменилось. Не читается: %1$s</string>
+    <string name="restore_newer">Копия сделана более новой версией. Сначала обновите приложение.</string>
+    <string name="restore_not_backup">Это не копия тетради</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Копия сохранена: %d заметка</item>
+        <item quantity="few">Копия сохранена: %d заметки</item>
+        <item quantity="many">Копия сохранена: %d заметок</item>
+        <item quantity="other">Копия сохранена: %d заметки</item>
+    </plurals>
     <plurals name="note_count">
         <item quantity="one">%d заметка</item>
         <item quantity="few">%d заметки</item>

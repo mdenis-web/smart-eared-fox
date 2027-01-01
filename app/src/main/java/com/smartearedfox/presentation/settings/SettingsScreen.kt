@@ -5,6 +5,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -19,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -33,8 +36,13 @@ import com.smartearedfox.domain.model.AppLanguage
 import com.smartearedfox.domain.model.AppTheme
 import com.smartearedfox.domain.model.VoiceSettings
 import com.smartearedfox.domain.usecase.TRASH_DAYS
+import com.smartearedfox.presentation.backup.BackupState
+import com.smartearedfox.presentation.backup.rememberBackup
 import com.smartearedfox.presentation.components.ChoiceDialog
+import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLargeScreen
+import com.smartearedfox.presentation.pages.noteDate
+import java.time.LocalDate
 
 private val MAX_WIDTH = 640.dp
 
@@ -61,6 +69,7 @@ private val AppLanguage.title: Int
 fun SettingsScreen(
     onImportClick: () -> Unit,
     onTrashClick: () -> Unit,
+    messages: Messages,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -87,6 +96,7 @@ fun SettingsScreen(
     SettingsContent(
         voice = voice,
         appearance = AppearanceState(theme, language, isUpright),
+        backup = rememberBackup(messages),
         actions = actions,
         contentPadding = contentPadding,
         modifier = modifier,
@@ -136,15 +146,23 @@ internal class SettingsActions(
 internal fun SettingsContent(
     voice: VoiceSettings,
     appearance: AppearanceState,
+    backup: BackupState,
     actions: SettingsActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val direction = LocalLayoutDirection.current
     Column(
         modifier
             .fillMaxSize()
+            // The rows do not go under the clock.
+            .padding(top = contentPadding.calculateTopPadding())
             .verticalScroll(rememberScrollState())
-            .padding(contentPadding)
+            .padding(
+                start = contentPadding.calculateStartPadding(direction),
+                end = contentPadding.calculateEndPadding(direction),
+                bottom = contentPadding.calculateBottomPadding(),
+            )
             .widthIn(max = MAX_WIDTH)
             .padding(vertical = 12.dp),
     ) {
@@ -170,6 +188,7 @@ internal fun SettingsContent(
             SwitchRow(stringResource(R.string.settings_upright), appearance.isUpright, actions.onUprightChange)
         }
         SectionTitle(R.string.settings_notes)
+        BackupRows(backup)
         SettingRow(stringResource(R.string.import_file), stringResource(R.string.import_hint), actions.onImportClick)
         SettingRow(
             title = stringResource(R.string.trash),
@@ -177,4 +196,15 @@ internal fun SettingsContent(
             onClick = actions.onTrashClick,
         )
     }
+}
+
+@Composable
+private fun BackupRows(backup: BackupState) {
+    val last = backup.lastSavedAt?.let { stringResource(R.string.backup_last, noteDate(it, LocalDate.now())) }
+    SettingRow(
+        title = stringResource(R.string.backup_save),
+        text = listOfNotNull(stringResource(R.string.backup_hint), last).joinToString(" "),
+        onClick = backup.onSaveClick,
+    )
+    SettingRow(stringResource(R.string.restore_from), stringResource(R.string.restore_hint), backup.onRestoreClick)
 }

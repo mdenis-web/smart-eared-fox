@@ -11,6 +11,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -48,15 +49,15 @@ class PickedFiles @Inject constructor(@ApplicationContext private val context: C
     }
 }
 
-private fun InputStream.readAtMost(max: Int): ByteArray {
-    val bytes = ByteArray(max)
-    var size = 0
-    while (size < max) {
-        val read = read(bytes, size, max - size)
+internal fun InputStream.readAtMost(max: Int): ByteArray {
+    val bytes = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (bytes.size() < max) {
+        val read = read(buffer, 0, minOf(buffer.size, max - bytes.size()))
         if (read < 0) break
-        size += read
+        bytes.write(buffer, 0, read)
     }
-    return bytes.copyOf(size)
+    return bytes.toByteArray()
 }
 
 /** Null for a picture or a text in another encoding: it is better to refuse than to save nonsense. */

@@ -10,6 +10,7 @@ The app is at the start of development: there is nothing to install yet.
 - Keep notes as Markdown on pages with your own names.
 - Show the text for checking before it is saved.
 - Share and export notes as ordinary files, and import Markdown files.
+- Save a copy of the whole notebook as a ZIP with Markdown files, and restore it on another phone.
 
 Voice and notes stay on the phone. The app does not ask for network access, and every build checks this.
 
