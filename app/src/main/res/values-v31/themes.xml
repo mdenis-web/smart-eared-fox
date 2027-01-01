@@ -1,0 +1,9 @@
+<resources>
+    <!-- The system shows the fox at a cold start until the first screen is ready. -->
+    <style name="Theme.SmartEaredFox" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_fox_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">600</item>
+    </style>
+</resources>
