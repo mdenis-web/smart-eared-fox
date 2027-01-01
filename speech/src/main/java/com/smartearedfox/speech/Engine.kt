@@ -6,6 +6,12 @@ internal interface Engine {
     fun load()
 
     fun start(language: String, hints: List<String>): EngineSession
+
+    /** The phone is too slow: the next sessions must do less work, even if the text gets a bit worse. */
+    fun saveWork()
+
+    /** Frees the memory as soon as no session needs it. [load] takes it again. */
+    fun release()
 }
 
 internal interface EngineSession : AutoCloseable {

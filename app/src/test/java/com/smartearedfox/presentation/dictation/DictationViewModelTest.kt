@@ -238,6 +238,8 @@ private class FakeRecognizer : SpeechRecognizer {
 
     override fun prepare() = Unit
 
+    override fun release() = Unit
+
     override fun listen(request: SpeechRequest): SpeechSession {
         val session = MutableStateFlow(SpeechState()).also { state = it }
         requests.value += request

@@ -35,6 +35,32 @@ class TinyAsrTest {
     }
 
     @Test
+    fun releasedModelServesTheLastSessionAndLoadsAgain() {
+        val engine = TinyAsr(context)
+        engine.load()
+        val session = engine.start("ru", emptyList())
+        engine.release()
+        session.push(FloatArray(SAMPLE_RATE))
+        session.finish()
+        session.close()
+        assertThrows(EngineException::class.java) { engine.start("ru", emptyList()) }
+        engine.load()
+        engine.start("ru", emptyList()).close()
+        engine.release()
+    }
+
+    @Test
+    fun slowPhoneIsRemembered() {
+        val mark = File(context.codeCacheDir, "slow-phone").apply { delete() }
+        val engine = TinyAsr(context)
+        engine.load()
+        engine.saveWork()
+        check(mark.exists())
+        engine.start("en", emptyList()).use { it.push(FloatArray(SAMPLE_RATE)) }
+        mark.delete()
+    }
+
+    @Test
     fun damagedModelIsReplacedNextTime() {
         val model = File(context.codeCacheDir, "en-ru-uk.tzf").apply { writeText("not a model") }
         val error = assertThrows(EngineException::class.java) { TinyAsr(context).load() }

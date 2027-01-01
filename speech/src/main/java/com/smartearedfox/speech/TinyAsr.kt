@@ -15,8 +15,14 @@ private const val NEEDED_BYTES = 50_000_000L
 /** TinyASR with the model from the assets of the app. */
 internal class TinyAsr(private val context: Context) : Engine {
     private var models = 0L
+    private var sessions = 0
+    private var isReleased = false
+
+    /** Android erases this folder when the app is updated, so a new version of the engine gets a new chance. */
+    private val slowPhone = File(context.codeCacheDir, "slow-phone")
 
     override fun load() {
+        isReleased = false
         if (models != 0L) return
         val files = unpack()
         try {
@@ -30,9 +36,36 @@ internal class TinyAsr(private val context: Context) : Engine {
     }
 
     override fun start(language: String, hints: List<String>): EngineSession = try {
-        TinyAsrSession(NativeEngine.start(models, language, false, hints.joinToString().encodeToByteArray()))
+        val names = hints.joinToString().encodeToByteArray()
+        val session = NativeEngine.start(models, language, slowPhone.exists(), names)
+        sessions++
+        TinyAsrSession(session, ::onEnd)
     } catch (e: IllegalStateException) {
         throw EngineException(SpeechProblem.NO_MODEL, e)
+    }
+
+    override fun saveWork() {
+        try {
+            slowPhone.createNewFile()
+        } catch (_: IOException) {
+            // No space. The next slow recording tries again.
+        }
+    }
+
+    override fun release() {
+        isReleased = true
+        unloadIfFree()
+    }
+
+    private fun onEnd() {
+        sessions--
+        unloadIfFree()
+    }
+
+    private fun unloadIfFree() {
+        if (!isReleased || sessions > 0 || models == 0L) return
+        NativeEngine.unload(models)
+        models = 0L
     }
 
     /** The engine reads only files. Android erases this folder when the app is updated, so the model is never old. */
@@ -52,12 +85,15 @@ internal class TinyAsr(private val context: Context) : Engine {
     }
 }
 
-private class TinyAsrSession(private val session: Long) : EngineSession {
+private class TinyAsrSession(private val session: Long, private val onEnd: () -> Unit) : EngineSession {
     override fun push(sound: FloatArray) = read(NativeEngine.push(session, sound, sound.size))
 
     override fun finish() = read(NativeEngine.finish(session))
 
-    override fun close() = NativeEngine.end(session)
+    override fun close() {
+        NativeEngine.end(session)
+        onEnd()
+    }
 }
 
 internal fun read(events: ByteArray?): List<EngineEvent> {

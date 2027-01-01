@@ -32,6 +32,9 @@ internal class LiveSession(
     @Volatile
     private var isStopped = false
 
+    @Volatile
+    private var heardSamples = 0
+
     override val state: StateFlow<SpeechState> = current.asStateFlow()
 
     private val job: Job = scope.launch {
@@ -61,6 +64,7 @@ internal class LiveSession(
         while (!isStopped && samples < request.maxSeconds * SAMPLE_RATE) {
             val block = microphone.read() ?: return true
             samples += block.size
+            heardSamples = samples
             sound.trySend(block)
             current.update { it.copy(seconds = samples / SAMPLE_RATE) }
             // Ends the reading after a cancellation.
@@ -73,11 +77,15 @@ internal class LiveSession(
         try {
             engine.load()
             engine.start(request.language, request.hints).use { session ->
+                val lag = Lag()
+                var recognized = 0
                 for (block in sound) {
                     // A cancelled recording must not hold up the next one.
                     currentCoroutineContext().ensureActive()
                     val before = current.value.text
                     show(session.push(block))
+                    recognized += block.size
+                    if (lag.isTooLong(heardSamples, recognized)) engine.saveWork()
                     stopAfterSilence(block.size, hasNewWords = current.value.text != before)
                 }
                 show(session.finish())

@@ -25,6 +25,10 @@ class TinyAsrRecognizer(context: Context) : SpeechRecognizer {
         }
     }
 
+    override fun release() {
+        scope.launch(engineThread) { engine.release() }
+    }
+
     override fun listen(request: SpeechRequest): SpeechSession =
         LiveSession(request, microphone, engine, scope, Dispatchers.IO, engineThread)
 }

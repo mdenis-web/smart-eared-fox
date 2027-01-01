@@ -7,6 +7,9 @@ interface SpeechRecognizer {
     /** Loads the model ahead, so that the first words appear sooner. May be skipped. */
     fun prepare()
 
+    /** Frees the memory of the model. A recording that is not finished still gets its text. */
+    fun release()
+
     /** Opens the microphone at once. The app must already have the permission to record. */
     fun listen(request: SpeechRequest): SpeechSession
 }
