@@ -210,6 +210,21 @@ class NotebookDatabaseTest {
     }
 
     @Test
+    fun wordsDictatedInTheEditorStayInTheTranscript() = runTest {
+        val note = notes.add(page().id, "", "Молоко и хлеб")
+        drafts.save(VoiceDraft("1", note.pageId, "э-э молоко", "ru", clock.instant()))
+        drafts.save(VoiceDraft("2", note.pageId, "and bread", "en", clock.instant()))
+        drafts.addToNote("1", note.id)
+        drafts.addToNote("2", note.id)
+        val changed = checkNotNull(notes.find(note.id))
+        assertEquals(listOf("э-э молоко\nand bread", "ru"), listOf(changed.transcript, changed.speechLang))
+        assertEquals(emptyList<VoiceDraft>(), drafts.drafts.first())
+        drafts.save(VoiceDraft("3", note.pageId, "потерянный", "ru", clock.instant()))
+        drafts.addToNote("3", "no such note")
+        assertEquals("3", drafts.drafts.first().single().id)
+    }
+
+    @Test
     fun unknownColorBecomesTheDefault() = runTest {
         database.pages().insert(PageEntity("p", "From the future", "TEAL", 0, false, 0, 0, null))
         assertEquals(PageColor.ORANGE, pages.pages.first().single().color)

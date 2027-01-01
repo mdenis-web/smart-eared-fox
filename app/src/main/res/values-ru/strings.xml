@@ -70,6 +70,7 @@
     <string name="copied">Скопировано</string>
     <string name="share_too_long">Текст слишком длинный. Поделитесь файлом.</string>
     <string name="share_failed">Не удалось создать файл</string>
+    <string name="dictate">Надиктовать</string>
     <string name="record_listening">Лис слушает</string>
     <string name="record_finishing">Дописываю…</string>
     <string name="record_finish">Закончить запись</string>

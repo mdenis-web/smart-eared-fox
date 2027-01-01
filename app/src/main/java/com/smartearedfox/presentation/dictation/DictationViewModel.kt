@@ -28,8 +28,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface DictationStep {
-    /** @property checked the text that gets more words, or null for a new dictation. */
-    class Listening(val recording: Recording, val checked: OpenedDraft?) : DictationStep
+    /**
+     * @property checked the text that gets more words, or null for a new dictation.
+     * @property isForNote the words go to the note in the editor, where the user sees them and can undo.
+     */
+    class Listening(val recording: Recording, val checked: OpenedDraft?, val isForNote: Boolean) : DictationStep
 
     /** The user checks the text. */
     class Checking(val draft: OpenedDraft) : DictationStep
@@ -38,6 +41,9 @@ sealed interface DictationStep {
 sealed interface DictationEvent {
     /** [problem] is null if there were no words. */
     data class NothingHeard(val problem: SpeechProblem?) : DictationEvent
+
+    /** [words] are cleaned. The draft waits until they are in the note. */
+    data class ForNote(val draft: VoiceDraft, val words: String) : DictationEvent
 
     data class Saved(val noteId: String, val pageId: String) : DictationEvent
 
@@ -76,24 +82,28 @@ class DictationViewModel @Inject constructor(
     }
 
     /** The app must already have the permission to record. */
-    fun onRecord(pageId: String?) {
+    fun onRecord(pageId: String?, isForNote: Boolean = false) {
         if (step.value != null) return
         val language = settings.settings.value.language
-        listen(VoiceDraft(UUID.randomUUID().toString(), pageId, "", language, clock.instant()), checked = null)
+        listen(
+            VoiceDraft(UUID.randomUUID().toString(), pageId, "", language, clock.instant()),
+            checked = null,
+            isForNote,
+        )
     }
 
     /** Adds more words to the text that is being checked. */
     fun onMore() {
         val checked = (step.value as? DictationStep.Checking)?.draft ?: return
         write { drafts.save(checked.edited()) }
-        listen(checked.edited(), checked)
+        listen(checked.edited(), checked, isForNote = false)
     }
 
-    private fun listen(draft: VoiceDraft, checked: OpenedDraft?) {
+    private fun listen(draft: VoiceDraft, checked: OpenedDraft?, isForNote: Boolean) {
         val voice = settings.settings.value
         val request = SpeechRequest(voice.language, pages.value.map(Page::title), voice.silenceSeconds)
         val recording = recorder.start(draft, request)
-        val listening = DictationStep.Listening(recording, checked)
+        val listening = DictationStep.Listening(recording, checked, isForNote)
         mutableStep.value = listening
         viewModelScope.launch {
             val result = recording.result()
@@ -102,6 +112,9 @@ class DictationViewModel @Inject constructor(
             if (state.text.isBlank()) {
                 mutableStep.value = checked?.let(DictationStep::Checking)
                 mutableEvents.send(DictationEvent.NothingHeard(state.problem))
+            } else if (isForNote) {
+                mutableStep.value = null
+                mutableEvents.send(DictationEvent.ForNote(result, notes.parse(state.text, voice.language).text))
             } else {
                 mutableStep.value = DictationStep.Checking(
                     checked?.apply {
@@ -120,7 +133,8 @@ class DictationViewModel @Inject constructor(
         write {
             notes.forget(listening.recording, firstPageTitle)
             val before = listening.recording.before
-            listen(if (listening.checked == null) before.copy(speechLang = language) else before, listening.checked)
+            val draft = if (listening.checked == null) before.copy(speechLang = language) else before
+            listen(draft, listening.checked, listening.isForNote)
         }
     }
 
@@ -131,7 +145,11 @@ class DictationViewModel @Inject constructor(
         write {
             val deleted = notes.forget(listening.recording, firstPageTitle)
             mutableStep.value = listening.checked?.let(DictationStep::Checking)
-            if (deleted != null && listening.checked == null) mutableEvents.send(DictationEvent.Deleted(deleted))
+            if (deleted != null && listening.checked == null &&
+                !listening.isForNote
+            ) {
+                mutableEvents.send(DictationEvent.Deleted(deleted))
+            }
         }
     }
 

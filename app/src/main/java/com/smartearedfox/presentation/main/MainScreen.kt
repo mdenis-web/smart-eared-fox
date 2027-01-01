@@ -64,24 +64,37 @@ fun MainScreen(
     val step by dictation.step.collectAsStateWithLifecycle()
     val note by editor.opened.collectAsStateWithLifecycle()
     val record = rememberRecordClick(
-        onAllowed = { dictation.onRecord(pageState?.selected?.id) },
+        onAllowed = { dictation.onRecord(note?.pageId ?: pageState?.selected?.id, isForNote = note != null) },
         onDenied = { isMicrophoneDenied = true },
     )
     val onSaved = { pageId: String ->
         tab = Tab.PAGES
         pages.onPageSelect(pageId)
     }
-    DictationMessages(dictation, messages, onRetry = record, onSaved = onSaved)
+    DictationMessages(
+        viewModel = dictation,
+        messages = messages,
+        onRetry = record,
+        onSaved = onSaved,
+        onForNote = { editor.onDictated(it.draft, it.words) },
+    )
+    if (isMicrophoneDenied) {
+        val page = pageState?.selected.takeIf { note == null }
+        Denied(page, editor, onClose = { isMicrophoneDenied = false })
+    }
     step?.let { DictationScreen(it, dictation, modifier) }
-        ?: note?.let { OpenedNoteScreen(it, editor, messages, modifier) }
+        ?: note?.let { OpenedNoteScreen(it, editor, messages, record, modifier) }
         ?: if (isTrashOpen) {
             TrashScreen(onClose = { isTrashOpen = false }, modifier)
         } else {
-            if (isMicrophoneDenied) Denied(pageState?.selected, editor, onClose = { isMicrophoneDenied = false })
             BackHandler(enabled = tab != Tab.PAGES) { tab = Tab.PAGES }
-            MainLayout(tab, {
-                tab = it
-            }, onMicClick = record, modifier = modifier, snackbar = messages.host) { padding ->
+            MainLayout(
+                selected = tab,
+                onSelect = { tab = it },
+                onMicClick = record,
+                modifier = modifier,
+                snackbar = messages.host,
+            ) { padding ->
                 // Every tab keeps its place in the list.
                 screens.SaveableStateProvider(tab.name) {
                     when (tab) {
@@ -106,6 +119,7 @@ private fun OpenedNoteScreen(
     note: OpenedNote,
     editor: EditorViewModel,
     messages: Messages,
+    onMicClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val noteDeleted = stringResource(R.string.empty_note_deleted)
@@ -115,7 +129,7 @@ private fun OpenedNoteScreen(
             messages.show(noteDeleted, undo, onAction = { editor.onRestore(id, note.pageId) })
         }
     }
-    EditorScreen(note, editor::onSave, onClose, modifier)
+    EditorScreen(note, editor::onSave, onClose, onMicClick, modifier, snackbar = messages.host)
 }
 
 @Composable
@@ -124,6 +138,7 @@ private fun WaitingDraft(dictation: DictationViewModel) {
     draft?.let { WaitingDraft(onOpen = { dictation.onOpen(it) }) }
 }
 
+/** [page] gets a new note if the user chooses to write. It is null if a note is already open. */
 @Composable
 private fun Denied(page: Page?, editor: EditorViewModel, onClose: () -> Unit) = MicrophoneDenied(
     onWrite = {

@@ -64,5 +64,8 @@ interface VoiceDraftRepository {
 
     /** Creates a note from the draft and removes the draft: both or nothing. Returns null if there is no such draft. */
     suspend fun confirm(draftId: String, pageId: String, title: String, body: String): Note?
+
+    /** Moves the draft to the transcript of a note, whose text already has these words: both or nothing. */
+    suspend fun addToNote(draftId: String, noteId: String)
     suspend fun delete(draftId: String)
 }

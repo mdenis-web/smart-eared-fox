@@ -180,6 +180,17 @@ class DictationViewModelTest {
     }
 
     @Test
+    fun `words for the editor are cleaned and wait in the draft`() = test {
+        viewModel.onRecord("work", isForNote = true)
+        recognizer.say("Э-э, запиши в идеи молоко.", SpeechPhase.DONE)
+        val event = viewModel.events.first() as DictationEvent.ForNote
+        assertEquals("Запиши в идеи молоко.", event.words)
+        assertEquals(listOf(event.draft), notebook.drafts.value)
+        assertEquals("Э-э, запиши в идеи молоко.", event.draft.text)
+        assertNull(viewModel.step.value)
+    }
+
+    @Test
     fun `notebook without pages gets one`() = test {
         notebook.pages.value = emptyList()
         dictate("Купить молоко.")
@@ -280,6 +291,8 @@ private class FakeNotebook :
             Instant.EPOCH,
         ).also(notes::add)
     }
+
+    override suspend fun addToNote(draftId: String, noteId: String) = delete(draftId)
 
     override suspend fun delete(draftId: String) {
         drafts.value = drafts.value.filter { it.id != draftId }

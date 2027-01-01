@@ -12,6 +12,16 @@ internal const val ITALIC = "*"
 /** Marks at the start of a line. */
 internal enum class LineMark(val text: String) { HEADING("# "), LIST("- "), CHECKBOX("- [ ] ") }
 
+/** Puts dictated [words] after the cursor or the selected text, which stays. */
+internal fun TextFieldState.insertWords(words: String) = edit {
+    val at = selection.max
+    val text = asCharSequence()
+    val before = if (at > 0 && !text[at - 1].isWhitespace()) " " else ""
+    val after = if (at < length && text[at].isLetterOrDigit()) " " else ""
+    replace(at, at, before + words + after)
+    selection = TextRange(at + before.length + words.length)
+}
+
 /** Groups: spaces, the bullet or number, the checkbox. */
 private val LIST_ITEM = Regex("""^(\s*)([-*+]|\d{1,9}[.)])( \[[ xX]])? """)
 private val LINE_MARK = Regex("""^\s*(#{1,6} |([-*+]|\d{1,9}[.)]) (\[[ xX]] )?)""")

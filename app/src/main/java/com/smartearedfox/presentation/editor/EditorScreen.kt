@@ -26,6 +26,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,10 +71,20 @@ internal fun EditorScreen(
     note: OpenedNote,
     onSave: () -> Unit,
     onClose: () -> Unit,
+    onMicClick: () -> Unit,
     modifier: Modifier = Modifier,
     isLow: Boolean = isLowScreen(),
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val save = rememberUpdatedState(onSave)
+    val formatRow = @Composable { rowModifier: Modifier ->
+        // The recording covers the editor, so the text is saved before it.
+        val onMic = {
+            onSave()
+            onMicClick()
+        }
+        FormatRow(note.body, onMic, rowModifier)
+    }
     LaunchedEffect(note) {
         snapshotFlow { note.title.text to note.body.text }.drop(1).conflate().collect {
             save.value()
@@ -86,7 +98,7 @@ internal fun EditorScreen(
             // In a low window the keyboard leaves place only for one row of buttons.
             TopRow(onClose) {
                 if (isLow) {
-                    FormatRow(note.body, Modifier.weight(1f))
+                    formatRow(Modifier.weight(1f))
                 } else {
                     Text(
                         text = note.pageTitle,
@@ -99,9 +111,10 @@ internal fun EditorScreen(
             }
             HorizontalDivider()
             Fields(note, Modifier.weight(1f).align(Alignment.CenterHorizontally))
+            SnackbarHost(snackbar)
             if (!isLow) {
                 HorizontalDivider()
-                FormatRow(note.body, Modifier.fillMaxWidth())
+                formatRow(Modifier.fillMaxWidth())
             }
         }
     }

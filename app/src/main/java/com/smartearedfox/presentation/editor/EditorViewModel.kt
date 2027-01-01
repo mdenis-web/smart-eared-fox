@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.Page
+import com.smartearedfox.domain.model.VoiceDraft
 import com.smartearedfox.domain.repository.NoteRepository
 import com.smartearedfox.domain.repository.TrashRepository
+import com.smartearedfox.domain.repository.VoiceDraftRepository
 import com.smartearedfox.presentation.components.Writer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -42,6 +44,7 @@ class EditorViewModel @Inject constructor(
     private val state: SavedStateHandle,
     private val notes: NoteRepository,
     private val trash: TrashRepository,
+    private val drafts: VoiceDraftRepository,
 ) : ViewModel() {
     private val write = Writer(viewModelScope)
     private val mutableOpened = MutableStateFlow<OpenedNote?>(null)
@@ -72,6 +75,17 @@ class EditorViewModel @Inject constructor(
         val note = opened.value ?: return
         val text = note.text()
         write { save(note, text) }
+    }
+
+    /** Adds the cleaned [words] of [draft] at the cursor. The draft is removed only after the note is saved. */
+    fun onDictated(draft: VoiceDraft, words: String) {
+        val note = opened.value ?: return
+        note.body.insertWords(words)
+        val text = note.text()
+        write {
+            save(note, text)
+            note.id?.let { drafts.addToNote(draft.id, it) }
+        }
     }
 
     /** An emptied note goes to the trash, and [onTrashed] gets its id. */

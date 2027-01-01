@@ -200,4 +200,16 @@ interface VoiceDraftDao {
         delete(id)
         return note
     }
+
+    @Query(
+        "UPDATE notes SET transcript = COALESCE(transcript || char(10), '') || :text, " +
+            "speechLang = COALESCE(speechLang, :speechLang) WHERE id = :noteId",
+    )
+    suspend fun addTranscript(noteId: String, text: String, speechLang: String): Int
+
+    @Transaction
+    suspend fun addToNote(id: String, noteId: String) {
+        val draft = find(id) ?: return
+        if (addTranscript(noteId, draft.text, draft.speechLang) > 0) delete(id)
+    }
 }
