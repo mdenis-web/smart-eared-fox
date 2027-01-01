@@ -94,6 +94,16 @@
     <string name="mic_denied">The fox cannot hear</string>
     <string name="mic_denied_text">The microphone is not allowed in the settings of the phone. You can write by hand without it.</string>
     <string name="settings_open">Open settings</string>
+    <string name="settings_voice">Voice</string>
+    <string name="settings_speech_language">Speech language</string>
+    <string name="settings_cleaning">Remove “um” and repeated words</string>
+    <string name="settings_silence">Finish after silence</string>
+    <string name="settings_silence_off">Do not finish</string>
+    <string name="record_language">%1$s · change</string>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
     <plurals name="draft_repeats">
         <item quantity="one">%d repeat</item>
         <item quantity="other">%d repeats</item>

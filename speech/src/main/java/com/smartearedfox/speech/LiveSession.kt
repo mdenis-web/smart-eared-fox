@@ -4,6 +4,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,6 +74,8 @@ internal class LiveSession(
             engine.load()
             engine.start(request.language, request.hints).use { session ->
                 for (block in sound) {
+                    // A cancelled recording must not hold up the next one.
+                    currentCoroutineContext().ensureActive()
                     val before = current.value.text
                     show(session.push(block))
                     stopAfterSilence(block.size, hasNewWords = current.value.text != before)

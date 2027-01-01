@@ -22,12 +22,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface DictationStep {
-    class Listening(val recording: Recording) : DictationStep
+    /** @property checked the text that gets more words, or null for a new dictation. */
+    class Listening(val recording: Recording, val checked: OpenedDraft?) : DictationStep
 
     /** The user checks the text. */
     class Checking(val draft: OpenedDraft) : DictationStep
@@ -61,6 +63,9 @@ class DictationViewModel @Inject constructor(
     val events: Flow<DictationEvent> = mutableEvents.receiveAsFlow()
     val pages: StateFlow<List<Page>> = pageRepository.pages.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    val language: StateFlow<String> = settings.settings.map { it.language }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, settings.settings.value.language)
+
     /** The latest dictation that was neither saved nor deleted. */
     val waiting: StateFlow<VoiceDraft?> = combine(drafts.drafts, step) { drafts, step ->
         drafts.firstOrNull().takeIf { step == null }
@@ -85,13 +90,10 @@ class DictationViewModel @Inject constructor(
     }
 
     private fun listen(draft: VoiceDraft, checked: OpenedDraft?) {
-        val request = SpeechRequest(
-            language = draft.speechLang,
-            hints = pages.value.map(Page::title),
-            silenceSeconds = settings.settings.value.silenceSeconds,
-        )
+        val voice = settings.settings.value
+        val request = SpeechRequest(voice.language, pages.value.map(Page::title), voice.silenceSeconds)
         val recording = recorder.start(draft, request)
-        val listening = DictationStep.Listening(recording)
+        val listening = DictationStep.Listening(recording, checked)
         mutableStep.value = listening
         viewModelScope.launch {
             val result = recording.result()
@@ -103,33 +105,33 @@ class DictationViewModel @Inject constructor(
             } else {
                 mutableStep.value = DictationStep.Checking(
                     checked?.apply {
-                        add(state.text, notes.parse(state.text, result.speechLang))
+                        add(state.text, notes.parse(state.text, voice.language))
                     } ?: notes.open(result),
                 )
             }
         }
     }
 
-    fun onStop() {
-        (step.value as? DictationStep.Listening)?.recording?.stop()
+    /** Starts again in the other language. What was heard in the wrong one goes to the trash. */
+    fun onLanguageSelect(language: String, firstPageTitle: String) {
+        val listening = step.value as? DictationStep.Listening ?: return
+        if (language == settings.settings.value.language) return
+        settings.change(settings.settings.value.copy(language = language))
+        write {
+            notes.forget(listening.recording, firstPageTitle)
+            val before = listening.recording.before
+            listen(if (listening.checked == null) before.copy(speechLang = language) else before, listening.checked)
+        }
     }
 
     /** Goes back to what was before the recording. New words go to the trash, if there were any. */
     fun onCancel(firstPageTitle: String) {
-        val recording = (step.value as? DictationStep.Listening)?.recording ?: return
-        val before = recording.before
-        val words = recording.state.value.text
+        val listening = step.value as? DictationStep.Listening ?: return
         mutableStep.value = null
         write {
-            recording.cancel()
-            if (before.text.isNotEmpty()) {
-                drafts.save(before)
-                mutableStep.value = DictationStep.Checking(notes.open(before))
-            } else if (words.isNotBlank()) {
-                val draft = before.copy(text = words)
-                notes.delete(draft, firstPageTitle)
-                mutableEvents.send(DictationEvent.Deleted(draft))
-            }
+            val deleted = notes.forget(listening.recording, firstPageTitle)
+            mutableStep.value = listening.checked?.let(DictationStep::Checking)
+            if (deleted != null && listening.checked == null) mutableEvents.send(DictationEvent.Deleted(deleted))
         }
     }
 

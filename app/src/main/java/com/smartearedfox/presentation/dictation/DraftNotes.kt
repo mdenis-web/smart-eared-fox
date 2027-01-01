@@ -10,6 +10,7 @@ import com.smartearedfox.domain.repository.VoiceDraftRepository
 import com.smartearedfox.domain.repository.VoiceSettingsRepository
 import com.smartearedfox.parser.Languages
 import com.smartearedfox.parser.ParsedNote
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
@@ -40,6 +41,18 @@ class DraftNotes @Inject constructor(
             ?: pages.firstOrNull()
             ?: pageRepository.add(firstPageTitle, PageColor.ORANGE)
         return drafts.confirm(draft.id, page.id, draft.title, (draft.body ?: draft.text).trim())
+    }
+
+    /** Ends [recording] and returns the draft to what it was before. Returns the new words, which are in the trash. */
+    suspend fun forget(recording: Recording, firstPageTitle: String): VoiceDraft? {
+        val before = recording.before
+        val words = recording.state.value.text
+        recording.cancel()
+        if (before.text.isEmpty()) drafts.delete(before.id) else drafts.save(before)
+        if (words.isBlank()) return null
+        val draft = before.copy(id = UUID.randomUUID().toString(), text = words, title = "", body = null)
+        delete(draft, firstPageTitle)
+        return draft
     }
 
     /** Through the trash, so that the words can be returned after a restart too. */

@@ -32,6 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -48,7 +51,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.smartearedfox.R
 import com.smartearedfox.presentation.components.isLowScreen
+import com.smartearedfox.presentation.components.languageName
 import com.smartearedfox.presentation.components.screenEdges
+import com.smartearedfox.presentation.settings.SpeechLanguageDialog
 import com.smartearedfox.speech.SpeechPhase
 import com.smartearedfox.speech.SpeechRequest
 import com.smartearedfox.speech.SpeechState
@@ -61,13 +66,19 @@ private const val WAVE_MS = 1_200
 private const val WAVE_ALPHA = 0.35f
 private const val LAST_SECONDS = 60
 
+internal class ListeningActions(
+    val onStop: () -> Unit = {},
+    val onCancel: () -> Unit = {},
+    val onLanguageSelect: (String) -> Unit = {},
+)
+
 /** Nothing here is spoken by TalkBack by itself: the microphone would hear it. */
 @Composable
 internal fun ListeningScreen(
     speech: SpeechState,
     pageTitle: String,
-    onStop: () -> Unit,
-    onCancel: () -> Unit,
+    language: String,
+    actions: ListeningActions,
     modifier: Modifier = Modifier,
     isLow: Boolean = isLowScreen(),
 ) {
@@ -77,7 +88,7 @@ internal fun ListeningScreen(
         onDispose { view.keepScreenOn = false }
     }
     // Back must not lose the words.
-    BackHandler(onBack = onStop)
+    BackHandler(onBack = actions.onStop)
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.windowInsetsPadding(WindowInsets.screenEdges)) {
             Row(
@@ -91,23 +102,47 @@ internal fun ListeningScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onCancel) { Text(stringResource(R.string.cancel)) }
+                if (isLow) LanguageButton(language, actions.onLanguageSelect)
+                TextButton(actions.onCancel) { Text(stringResource(R.string.cancel)) }
             }
             if (isLow) {
                 Row(Modifier.weight(1f)) {
                     Words(speech, Modifier.weight(1f).fillMaxHeight())
                     Controls(
                         speech = speech,
-                        onStop = onStop,
+                        onStop = actions.onStop,
                         modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                         size = LOW_STOP_SIZE,
                     )
                 }
             } else {
                 Words(speech, Modifier.weight(1f).fillMaxWidth())
-                Controls(speech, onStop, Modifier.fillMaxWidth())
+                Controls(speech, actions.onStop, Modifier.fillMaxWidth())
+                LanguageButton(
+                    selected = language,
+                    onSelect = actions.onLanguageSelect,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun LanguageButton(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { isChoosing = true }, modifier = modifier) {
+        Text(stringResource(R.string.record_language, languageName(selected)))
+    }
+    if (isChoosing) {
+        SpeechLanguageDialog(
+            selected = selected,
+            onSelect = {
+                isChoosing = false
+                onSelect(it)
+            },
+            onDismiss = { isChoosing = false },
+        )
     }
 }
 

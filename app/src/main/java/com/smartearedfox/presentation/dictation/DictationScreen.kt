@@ -46,15 +46,20 @@ internal fun DictationScreen(step: DictationStep, viewModel: DictationViewModel,
             val activity = LocalActivity.current
             // Android does not let a hidden app listen. Turning the phone also stops the screen, but for a moment.
             LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-                if (activity?.isChangingConfigurations != true) viewModel.onStop()
+                if (activity?.isChangingConfigurations != true) step.recording.stop()
             }
             val speech by step.recording.state.collectAsStateWithLifecycle()
+            val language by viewModel.language.collectAsStateWithLifecycle()
             val page = pages.find { it.id == step.recording.before.pageId }
             ListeningScreen(
                 speech = speech,
                 pageTitle = page?.title.orEmpty(),
-                onStop = viewModel::onStop,
-                onCancel = { viewModel.onCancel(firstPage) },
+                language = language,
+                actions = ListeningActions(
+                    onStop = step.recording::stop,
+                    onCancel = { viewModel.onCancel(firstPage) },
+                    onLanguageSelect = { viewModel.onLanguageSelect(it, firstPage) },
+                ),
                 modifier = modifier,
             )
         }

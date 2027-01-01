@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -49,18 +50,18 @@ class MainActivityTest {
     fun openTabStaysAfterTurning() {
         listOf(UiAutomation.ROTATION_FREEZE_90, UiAutomation.ROTATION_FREEZE_270).forEach { rotation ->
             turn(rotation, Configuration.ORIENTATION_LANDSCAPE)
-            composeRule.onNode(isToggleable()).performScrollTo().assertIsOff()
+            upright().performScrollTo().assertIsOff()
         }
     }
 
     @Test
     fun screenStaysUprightWhileTheSettingIsOn() {
         turn(UiAutomation.ROTATION_FREEZE_90, Configuration.ORIENTATION_LANDSCAPE)
-        composeRule.onNode(isToggleable()).performScrollTo().performClick()
+        upright().performScrollTo().performClick()
         waitFor(Configuration.ORIENTATION_PORTRAIT)
-        composeRule.onNode(isToggleable()).assertIsOn()
+        upright().assertIsOn()
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, composeRule.activity.requestedOrientation)
-        composeRule.onNode(isToggleable()).performClick()
+        upright().performClick()
         // While the rotation is frozen, the system remembers the upright position, so the phone is turned again.
         turn(UiAutomation.ROTATION_FREEZE_90, Configuration.ORIENTATION_LANDSCAPE)
     }
@@ -74,4 +75,7 @@ class MainActivityTest {
         composeRule.waitUntil(TIMEOUT_MS) { composeRule.activity.resources.configuration.orientation == orientation }
         composeRule.waitForIdle()
     }
+
+    private fun upright() =
+        composeRule.onNode(isToggleable() and hasText(composeRule.activity.getString(R.string.settings_upright)))
 }

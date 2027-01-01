@@ -164,6 +164,22 @@ class DictationViewModelTest {
     }
 
     @Test
+    fun `other language starts the recording again and keeps what was checked`() = test {
+        dictate("Купить молоко.")
+        viewModel.onMore()
+        recognizer.say("энд бред")
+        viewModel.onLanguageSelect("en", "Notes")
+        viewModel.language.first { it == "en" }
+        notebook.changes.first { it > 0 }
+        assertEquals(listOf("note 1"), notebook.deleted)
+        recognizer.requests.first { it.size == THREE }
+        assertEquals("en", recognizer.requests.value.last().language)
+        recognizer.say("Um, and bread.", SpeechPhase.DONE)
+        assertEquals("Купить молоко. And bread.", checking().body.text.toString())
+        assertEquals("ru", notebook.drafts.value.single().speechLang)
+    }
+
+    @Test
     fun `notebook without pages gets one`() = test {
         notebook.pages.value = emptyList()
         dictate("Купить молоко.")
@@ -195,11 +211,13 @@ class DictationViewModelTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val THREE = 3
     }
 }
 
 private class FakeRecognizer : SpeechRecognizer {
     private var state = MutableStateFlow(SpeechState())
+    val requests = MutableStateFlow(emptyList<SpeechRequest>())
     var isCancelled = false
         private set
 
@@ -211,6 +229,7 @@ private class FakeRecognizer : SpeechRecognizer {
 
     override fun listen(request: SpeechRequest): SpeechSession {
         val session = MutableStateFlow(SpeechState()).also { state = it }
+        requests.value += request
         return object : SpeechSession {
             override val state = session
 
@@ -237,6 +256,7 @@ private class FakeNotebook :
     VoiceDraftRepository {
     val notes = mutableListOf<Note>()
     val deleted = mutableListOf<String>()
+    val changes = MutableStateFlow(0)
     override val drafts = MutableStateFlow(emptyList<VoiceDraft>())
     override val pages = MutableStateFlow(listOf(page("work", "Работа"), page("ideas", "Идеи")))
     override val trash = emptyFlow<Trash>()
@@ -267,6 +287,7 @@ private class FakeNotebook :
 
     override suspend fun deleteNote(id: String) {
         deleted += id
+        changes.value++
     }
 
     override suspend fun add(title: String, color: PageColor) = page(title, title).also { pages.value += it }

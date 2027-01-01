@@ -18,11 +18,13 @@ import com.smartearedfox.domain.model.Deleted
 import com.smartearedfox.domain.model.Note
 import com.smartearedfox.domain.model.PageColor
 import com.smartearedfox.domain.model.Trash
+import com.smartearedfox.domain.model.VoiceSettings
 import com.smartearedfox.presentation.components.ChoiceDialog
 import com.smartearedfox.presentation.dictation.CheckingActions
 import com.smartearedfox.presentation.dictation.CheckingScreen
 import com.smartearedfox.presentation.dictation.DictationScreensTest
 import com.smartearedfox.presentation.dictation.DictationScreensTest.Companion.sampleDraft
+import com.smartearedfox.presentation.dictation.ListeningActions
 import com.smartearedfox.presentation.dictation.ListeningScreen
 import com.smartearedfox.presentation.dictation.MicrophoneDenied
 import com.smartearedfox.presentation.dictation.WaitingDraft
@@ -39,6 +41,7 @@ import com.smartearedfox.presentation.pages.PagesContentTest.Companion.sampleNot
 import com.smartearedfox.presentation.pages.PagesContentTest.Companion.samplePage
 import com.smartearedfox.presentation.pages.PagesState
 import com.smartearedfox.presentation.settings.AppearanceState
+import com.smartearedfox.presentation.settings.SettingsActions
 import com.smartearedfox.presentation.settings.SettingsContent
 import com.smartearedfox.presentation.theme.FoxTheme
 import com.smartearedfox.presentation.trash.TrashContent
@@ -115,8 +118,13 @@ class AccessibilityTest {
     fun listeningDarkInLowWindow() = check(isDark = true) { Listening(isLow = true) }
 
     @Composable
-    private fun Listening(isLow: Boolean) =
-        ListeningScreen(SpeechState(ready = "Buy milk", open = "and", seconds = 555), "Ideas", {}, {}, isLow = isLow)
+    private fun Listening(isLow: Boolean) = ListeningScreen(
+        SpeechState(ready = "Buy milk", open = "and", seconds = 555),
+        "Ideas",
+        "en",
+        ListeningActions(),
+        isLow = isLow,
+    )
 
     @Test
     fun checkingLight() = check(isDark = false) { Checking() }
@@ -166,7 +174,12 @@ class AccessibilityTest {
 
     @Composable
     private fun Settings(isLow: Boolean) = MainLayout(Tab.SETTINGS, {}, {}, isLow = isLow) { padding ->
-        SettingsContent(AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true), {}, {}, {}, {}, padding)
+        SettingsContent(
+            voice = VoiceSettings("en"),
+            appearance = AppearanceState(AppTheme.DARK, AppLanguage.SYSTEM, isUpright = true),
+            actions = SettingsActions(),
+            contentPadding = padding,
+        )
     }
 
     @Composable
