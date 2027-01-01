@@ -17,8 +17,11 @@ internal object NativeEngine {
     /** Keeps the calling thread on the fast cores and lets the engine use them. Returns their number, 0 if unknown. */
     external fun threads(models: Long): Int
 
-    /** Starts a recognition. [low] is the economy mode. Throws [IllegalStateException] for an unknown language. */
-    external fun start(models: Long, lang: String, low: Boolean): Long
+    /**
+     * Starts a recognition. [low] is the economy mode, [hints] are likely words in UTF-8.
+     * Throws [IllegalStateException] for an unknown language.
+     */
+    external fun start(models: Long, lang: String, low: Boolean, hints: ByteArray): Long
 
     /** Takes [n] samples of mono sound, 16 kHz, from -1 to 1. */
     external fun push(session: Long, pcm: FloatArray, n: Int): ByteArray?
