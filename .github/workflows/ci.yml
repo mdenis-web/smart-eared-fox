@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit before is needed to see what has changed.
+          fetch-depth: 2
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -44,6 +46,17 @@ jobs:
           size=$(stat -c %s app/build/outputs/apk/release/*.apk)
           echo "The release APK is $((size / 1000000)) MB, the limit is 70 MB"
           [ "$size" -le 70000000 ]
+      # Takes a few minutes and a download of 160 MB, so it runs only when the result can change.
+      - name: Check the accuracy of the speech engine
+        # Unlike the default shell, this one sees an error before a pipe.
+        shell: bash
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- speech/tinyasr speech/accuracy speech/build.gradle.kts \
+            speech/rust-toolchain.toml scripts/check-accuracy.sh; then
+            echo "The engine has not changed"
+          else
+            sh scripts/check-accuracy.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
