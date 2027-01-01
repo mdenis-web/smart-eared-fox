@@ -60,12 +60,23 @@ F(jint, threads)(JNIEnv *e, jobject o, jlong m) {
     return big;
 }
 
-F(jlong, start)(JNIEnv *e, jobject o, jlong m, jstring lang, jboolean low) {
+F(jlong, start)(JNIEnv *e, jobject o, jlong m, jstring lang, jboolean low, jbyteArray hints) {
     char err[512] = "";
     const char *l = (*e)->GetStringUTFChars(e, lang, NULL);
     tinyasr_session *s = tinyasr_session_new((tinyasr_models *)m, l, NULL, 0, low, err, sizeof err);
     (*e)->ReleaseStringUTFChars(e, lang, l);
-    if (s == NULL) fail(e, err);
+    if (s == NULL) {
+        fail(e, err);
+        return 0;
+    }
+    /* As a description, the weakest kind: stronger hints make the engine invent words. Too many are cut. */
+    char text[2048];
+    jsize n = (*e)->GetArrayLength(e, hints);
+    if (n > 0 && n < (jsize)sizeof text) {
+        (*e)->GetByteArrayRegion(e, hints, 0, n, (jbyte *)text);
+        text[n] = 0;
+        tinyasr_session_set_context(s, NULL, text, NULL, 0);
+    }
     return (jlong)s;
 }
 

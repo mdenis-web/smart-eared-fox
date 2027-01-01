@@ -33,7 +33,7 @@ class NativeEngineTest {
     fun silenceGivesNoWords() {
         for (lang in listOf("ru", "en")) {
             for (low in listOf(false, true)) {
-                val session = NativeEngine.start(models, lang, low)
+                val session = NativeEngine.start(models, lang, low, "Идеи, Work 🦊".encodeToByteArray())
                 val events = buildString {
                     repeat(30) { NativeEngine.push(session, FloatArray(1600), 1600)?.let { append(String(it)) } }
                     NativeEngine.finish(session)?.let { append(String(it)) }
@@ -46,7 +46,7 @@ class NativeEngineTest {
 
     @Test
     fun unknownLanguageIsAnError() {
-        assertThrows(IllegalStateException::class.java) { NativeEngine.start(models, "xx", false) }
+        assertThrows(IllegalStateException::class.java) { NativeEngine.start(models, "xx", false, ByteArray(0)) }
     }
 
     @Test
