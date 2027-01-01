@@ -131,6 +131,8 @@
         <item quantity="other">Добавлено %d заметки</item>
     </plurals>
     <string name="backup_save">Сохранить копию</string>
+    <string name="backup_reminder">Новые заметки есть только на этом телефоне.</string>
+    <string name="later">Позже</string>
     <string name="backup_hint">В облаке копии нет.</string>
     <string name="backup_last">Последняя: %1$s</string>
     <string name="backup_failed">Копия не сохранилась. Выберите другое место.</string>

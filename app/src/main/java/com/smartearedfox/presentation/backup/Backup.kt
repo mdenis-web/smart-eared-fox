@@ -5,6 +5,7 @@ import android.content.res.Resources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,6 +23,7 @@ import com.smartearedfox.R
 import com.smartearedfox.domain.model.RestoredCount
 import com.smartearedfox.domain.repository.BackupFile
 import com.smartearedfox.presentation.components.Messages
+import com.smartearedfox.presentation.components.Notice
 import java.time.Instant
 import java.time.LocalDate
 
@@ -34,6 +36,8 @@ internal class BackupState(
     val lastSavedAt: Instant? = null,
     val onSaveClick: () -> Unit = {},
     val onRestoreClick: () -> Unit = {},
+    val isReminderShown: Boolean = false,
+    val onLater: () -> Unit = {},
 )
 
 /** The dialogs and messages of copying are shown over the screen that calls this. */
@@ -46,6 +50,7 @@ internal fun rememberBackup(messages: Messages, viewModel: BackupViewModel = hil
         address?.let { viewModel.onOpen("$it") }
     }
     val lastSavedAt by viewModel.lastSavedAt.collectAsStateWithLifecycle()
+    val isReminderShown by viewModel.isReminderShown.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
     found?.let { RestoreDialog(it.count, viewModel::onRestore, viewModel::onDismiss) }
     val resources = LocalResources.current
@@ -62,7 +67,17 @@ internal fun rememberBackup(messages: Messages, viewModel: BackupViewModel = hil
         lastSavedAt = lastSavedAt,
         onSaveClick = { create.open("fox-notebook-${LocalDate.now()}.zip") },
         onRestoreClick = { open.open(ANY_FILE) },
+        isReminderShown = isReminderShown,
+        onLater = viewModel::onLater,
     )
+}
+
+@Composable
+internal fun BackupReminder(backup: BackupState) = Notice(stringResource(R.string.backup_reminder)) {
+    FlowRow {
+        TextButton(backup.onLater) { Text(stringResource(R.string.later)) }
+        TextButton(backup.onSaveClick) { Text(stringResource(R.string.backup_save)) }
+    }
 }
 
 @Composable

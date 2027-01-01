@@ -30,6 +30,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartearedfox.R
 import com.smartearedfox.domain.model.Page
+import com.smartearedfox.presentation.backup.BackupReminder
+import com.smartearedfox.presentation.backup.BackupState
+import com.smartearedfox.presentation.backup.rememberBackup
 import com.smartearedfox.presentation.components.Messages
 import com.smartearedfox.presentation.components.isLowScreen
 import com.smartearedfox.presentation.components.rememberMessages
@@ -72,6 +75,7 @@ fun MainScreen(
         tab = Tab.PAGES
         pages.onPageSelect(pageId)
     }
+    val backup = rememberBackup(messages)
     val importFile = rememberImport(messages, onAdded = showPage)
     DictationMessages(
         viewModel = dictation,
@@ -107,10 +111,10 @@ fun MainScreen(
                             onNoteOpen = editor::onOpen,
                             onImport = importFile,
                             viewModel = pages,
-                            notice = { WaitingDraft(dictation) },
+                            notice = { Notices(dictation, backup) },
                         )
 
-                        Tab.SETTINGS -> SettingsScreen(importFile, { isTrashOpen = true }, messages, padding)
+                        Tab.SETTINGS -> SettingsScreen(importFile, { isTrashOpen = true }, backup, padding)
                     }
                 }
             }
@@ -136,9 +140,10 @@ private fun OpenedNoteScreen(
 }
 
 @Composable
-private fun WaitingDraft(dictation: DictationViewModel) {
+private fun Notices(dictation: DictationViewModel, backup: BackupState) {
     val draft by dictation.waiting.collectAsStateWithLifecycle()
     draft?.let { WaitingDraft(onOpen = { dictation.onOpen(it) }) }
+        ?: if (backup.isReminderShown) BackupReminder(backup) else Unit
 }
 
 /** [page] gets a new note if the user chooses to write. It is null if a note is already open. */

@@ -3,10 +3,14 @@ package com.smartearedfox.domain.repository
 import com.smartearedfox.domain.model.Backup
 import com.smartearedfox.domain.model.RestoredCount
 import java.time.Instant
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** The notes on the phone. */
 interface BackupRepository {
+    /** Null if there are no notes. */
+    val lastChangeAt: Flow<Instant?>
+
     suspend fun read(): Backup
 
     /** What [restore] would do. Changes nothing. */
@@ -23,6 +27,11 @@ interface BackupRepository {
 interface BackupFileRepository {
     /** When the last copy was saved on this phone. */
     val lastSavedAt: StateFlow<Instant?>
+
+    /** When the user put a copy off, or the first start of the app. */
+    val lastRemindedAt: StateFlow<Instant>
+
+    fun setReminded(at: Instant)
 
     /** Returns false if the file could not be written. */
     suspend fun write(address: String, backup: Backup): Boolean

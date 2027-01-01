@@ -142,6 +142,12 @@ class NotebookRows(val pages: List<PageEntity>, val notes: List<NoteEntity>)
 
 @Dao
 interface BackupDao {
+    @Query(
+        "SELECT MAX(notes.updatedAtMs) FROM notes JOIN pages ON pages.id = notes.pageId " +
+            "WHERE notes.deletedAtMs IS NULL AND pages.deletedAtMs IS NULL",
+    )
+    fun observeLastChange(): Flow<Long?>
+
     @Query("SELECT * FROM pages ORDER BY isPinned DESC, position, createdAtMs")
     suspend fun pages(): List<PageEntity>
 
