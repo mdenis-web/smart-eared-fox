@@ -1,0 +1,50 @@
+# Pages: Ideas, Work, Shopping, Books, Home, Travel, Work notes, My page, Recipes
+# spoken | page | text of the note
+Add to ideas make an offline translator. | Ideas | Make an offline translator.
+Add two ideas make an offline translator. | Ideas | Make an offline translator.
+Add to idea, make an offline translator. | Ideas | Make an offline translator.
+Add to work update the documentation. | Work | Update the documentation.
+Add to shopping, toothpaste and soap. | Shopping | Toothpaste and soap.
+Write to books read the new novel. | Books | Read the new novel.
+Add to work notes call at five. | Work notes | Call at five.
+Add a note to home: fix the tap. | Home | Fix the tap.
+Write it down in books. Read Dune. | Books | Read Dune.
+Save this to my travel page, book a hotel. | Travel | Book a hotel.
+Put it on the page Recipes, two eggs. | Recipes | Two eggs.
+Add to my page, call mom. | My page | Call mom.
+Um, add to ideas, uh, draw a map. | Ideas | Draw a map.
+Add to recipe pancakes. | Recipes | Pancakes.
+Add to ideas | Ideas |
+New note take out the trash. | - | Take out the trash.
+New note: take out the trash. | - | Take out the trash.
+New note. Add to home take out the trash. | Home | Take out the trash.
+New note | - | New note
+# These are notes, not commands
+Add to the soup some salt. | - | Add to the soup some salt.
+Write to Jessica about the trip. | - | Write to Jessica about the trip.
+Save money. | - | Save money.
+Put the bike in the garage. | - | Put the bike in the garage.
+Work is going well. | - | Work is going well.
+I need to add milk to shopping. | - | I need to add milk to shopping.
+Add | - | Add
+# Sounds
+Um, buy milk. | - | Buy milk.
+Uh buy milk. | - | Buy milk.
+Buy milk, um. | - | Buy milk.
+Buy erm milk. | - | Buy milk.
+Buy milk. Hmm, and bread. | - | Buy milk. And bread.
+A board 20 mm thick. | - | A board 20 mm thick.
+Send it to UMM. | - | Send it to UMM.
+Uh-huh, I agree. | - | Uh-huh, I agree.
+The human hummed. | - | The human hummed.
+Like, you know, whatever. | - | Like, you know, whatever.
+# Repeats
+I I want to go. | - | I want to go.
+The the the door. | - | The door.
+I, uh, I want to go. | - | I want to go.
+Call mom mom. | - | Call mom.
+Very very good. | - | Very very good.
+He had had enough. | - | He had had enough.
+Code 5 5 7. | - | Code 5 5 7.
+Code five five seven. | - | Code five five seven.
+Mom, mom is here. | - | Mom, mom is here.
